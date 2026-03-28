@@ -1,40 +1,45 @@
-import React from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
+import { ArrowLeft } from 'lucide-react';
+import { toast } from 'sonner';
 import { Link, useParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { fetchVideosByWeek, updateVideoStatus } from '../services/videoService';
-import VideoCard from '../components/VideoCard';
-import { Loader2, ArrowLeft } from 'lucide-react';
+import VideoCard from '@/components/VideoCard';
+import EmptyState from '@/components/states/EmptyState';
+import ErrorState from '@/components/states/ErrorState';
+import LoadingState from '@/components/states/LoadingState';
+import { fetchVideosByWeek, updateVideoStatus } from '@/features/videos/videoApi';
 
 const WeeklyPage = () => {
   const { weekId } = useParams();
-  const decodedWeekId = decodeURIComponent(weekId || '');
+  const queryClient = useQueryClient();
 
-  const { data: videoData = { data: [] }, isLoading: videosLoading, refetch } = useQuery({
-    queryKey: ['videos', { weekId: decodedWeekId }],
-    queryFn: () => fetchVideosByWeek(decodedWeekId),
-    enabled: Boolean(decodedWeekId),
+  const videosQuery = useQuery({
+    queryKey: ['videos-by-week', weekId],
+    queryFn: () => fetchVideosByWeek(weekId),
+    enabled: Boolean(weekId),
   });
 
-  const videos = videoData.data || [];
+  const markMutation = useMutation({
+    mutationFn: ({ videoId, status }) => updateVideoStatus(videoId, status),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['videos'] });
+      queryClient.invalidateQueries({ queryKey: ['videos-by-week'] });
+      toast.success('视频状态已更新');
+    },
+    onError: (error) => {
+      toast.error(error.message || '更新状态失败');
+    },
+  });
 
-  const handleStatusUpdate = async (videoId, status) => {
-    try {
-      await updateVideoStatus(videoId, status);
-      refetch();
-    } catch (error) {
-      console.error('更新状态失败:', error);
-    }
-  };
-
-  if (videosLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-64">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-        <span className="ml-2 text-gray-600">加载中...</span>
-      </div>
-    );
+  if (videosQuery.isLoading) {
+    return <LoadingState />;
   }
+
+  if (videosQuery.isError) {
+    return <ErrorState message={videosQuery.error.message} onRetry={() => videosQuery.refetch()} />;
+  }
+
+  const videos = videosQuery.data.data;
 
   return (
     <motion.div
@@ -50,13 +55,16 @@ const WeeklyPage = () => {
         transition={{ delay: 0.06, duration: 0.36 }}
       >
         <div className="space-y-3">
-          <Link to="/" className="inline-flex items-center rounded-full bg-white/80 px-4 py-2 text-sm font-medium text-blue-700 shadow-sm transition-colors hover:text-blue-900">
+          <Link
+            to={`/?weekId=${encodeURIComponent(weekId || '')}`}
+            className="inline-flex items-center rounded-full bg-white/80 px-4 py-2 text-sm font-medium text-blue-700 shadow-sm transition-colors hover:text-blue-900"
+          >
             <ArrowLeft className="mr-1 h-4 w-4" />
-            返回首页
+            返回首页筛选
           </Link>
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-900 md:text-4xl">第{decodedWeekId}期 每周必看</h1>
-            <p className="mt-2 text-slate-600">这一期的全部视频内容，按统一卡片样式展示。</p>
+            <h1 className="text-3xl font-black tracking-tight text-slate-900 md:text-4xl">第{weekId}期 每周必看</h1>
+            <p className="mt-2 text-slate-600">周页只负责浏览这一期聚合内容。</p>
           </div>
         </div>
         <div className="soft-ring rounded-[24px] bg-white/75 px-5 py-4 backdrop-blur">
@@ -71,16 +79,8 @@ const WeeklyPage = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.12, duration: 0.38 }}
       >
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-semibold text-slate-800">
-            第{decodedWeekId}期视频 ({videos.length})
-          </h2>
-        </div>
-
         {videos.length === 0 ? (
-          <div className="rounded-[24px] border border-dashed border-slate-200 bg-white/50 py-16 text-center">
-            <p className="text-slate-500">该期暂无视频</p>
-          </div>
+          <EmptyState title="该期暂无视频" description="当前期数没有返回任何视频数据。" />
         ) : (
           <motion.div
             className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
@@ -99,7 +99,7 @@ const WeeklyPage = () => {
               <VideoCard
                 key={video.id}
                 video={video}
-                onStatusUpdate={handleStatusUpdate}
+                onStatusUpdate={(videoId, status) => markMutation.mutate({ videoId, status })}
                 index={index}
               />
             ))}

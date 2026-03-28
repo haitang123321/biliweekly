@@ -1,38 +1,46 @@
-import React from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
+import { ArrowLeft } from 'lucide-react';
+import { toast } from 'sonner';
 import { Link, useParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { fetchAllVideos, updateVideoStatus } from '../services/videoService';
-import VideoCard from '../components/VideoCard';
-import { Loader2, ArrowLeft } from 'lucide-react';
+import VideoCard from '@/components/VideoCard';
+import EmptyState from '@/components/states/EmptyState';
+import ErrorState from '@/components/states/ErrorState';
+import LoadingState from '@/components/states/LoadingState';
+import { fetchAllVideos, updateVideoStatus } from '@/features/videos/videoApi';
 
 const CategoryPage = () => {
   const { categoryName } = useParams();
   const decodedCategoryName = decodeURIComponent(categoryName || '');
+  const queryClient = useQueryClient();
 
-  const { data: videos = [], isLoading: videosLoading, refetch } = useQuery({
-    queryKey: ['videos-all', { category: decodedCategoryName }],
+  const videosQuery = useQuery({
+    queryKey: ['videos-by-category', decodedCategoryName],
     queryFn: () => fetchAllVideos({ category: decodedCategoryName }),
     enabled: Boolean(decodedCategoryName),
   });
 
-  const handleStatusUpdate = async (videoId, status) => {
-    try {
-      await updateVideoStatus(videoId, status);
-      refetch();
-    } catch (error) {
-      console.error('更新状态失败:', error);
-    }
-  };
+  const markMutation = useMutation({
+    mutationFn: ({ videoId, status }) => updateVideoStatus(videoId, status),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['videos'] });
+      queryClient.invalidateQueries({ queryKey: ['videos-by-category'] });
+      toast.success('视频状态已更新');
+    },
+    onError: (error) => {
+      toast.error(error.message || '更新状态失败');
+    },
+  });
 
-  if (videosLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-64">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-        <span className="ml-2 text-gray-600">加载中...</span>
-      </div>
-    );
+  if (videosQuery.isLoading) {
+    return <LoadingState />;
   }
+
+  if (videosQuery.isError) {
+    return <ErrorState message={videosQuery.error.message} onRetry={() => videosQuery.refetch()} />;
+  }
+
+  const videos = videosQuery.data;
 
   return (
     <motion.div
@@ -48,13 +56,16 @@ const CategoryPage = () => {
         transition={{ delay: 0.06, duration: 0.36 }}
       >
         <div className="space-y-3">
-          <Link to="/" className="inline-flex items-center rounded-full bg-white/80 px-4 py-2 text-sm font-medium text-blue-700 shadow-sm transition-colors hover:text-blue-900">
+          <Link
+            to={`/?category=${encodeURIComponent(decodedCategoryName)}`}
+            className="inline-flex items-center rounded-full bg-white/80 px-4 py-2 text-sm font-medium text-blue-700 shadow-sm transition-colors hover:text-blue-900"
+          >
             <ArrowLeft className="mr-1 h-4 w-4" />
-            返回首页
+            返回首页筛选
           </Link>
           <div>
             <h1 className="text-3xl font-black tracking-tight text-slate-900 md:text-4xl">{decodedCategoryName} 分类</h1>
-            <p className="mt-2 text-slate-600">聚合展示这个分类下的所有视频内容。</p>
+            <p className="mt-2 text-slate-600">分类页只负责聚合展示这个分类下的全部视频。</p>
           </div>
         </div>
         <div className="soft-ring rounded-[24px] bg-white/75 px-5 py-4 backdrop-blur">
@@ -69,16 +80,8 @@ const CategoryPage = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.12, duration: 0.38 }}
       >
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-semibold text-slate-800">
-            {decodedCategoryName} 视频 ({videos.length})
-          </h2>
-        </div>
-
         {videos.length === 0 ? (
-          <div className="rounded-[24px] border border-dashed border-slate-200 bg-white/50 py-16 text-center">
-            <p className="text-slate-500">该分类下暂无视频</p>
-          </div>
+          <EmptyState title="该分类下暂无视频" description="当前分类没有匹配到任何视频数据。" />
         ) : (
           <motion.div
             className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
@@ -97,7 +100,7 @@ const CategoryPage = () => {
               <VideoCard
                 key={video.id}
                 video={video}
-                onStatusUpdate={handleStatusUpdate}
+                onStatusUpdate={(videoId, status) => markMutation.mutate({ videoId, status })}
                 index={index}
               />
             ))}

@@ -1,65 +1,89 @@
-import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { fetchVideos, fetchCategories, fetchAllWeeks, updateVideoStatus } from '../services/videoService';
-import VideoCard from '../components/VideoCard';
-import FilterBar from '../components/FilterBar';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { useSearchParams } from 'react-router-dom';
+import FilterBar from '@/components/FilterBar';
+import VideoCard from '@/components/VideoCard';
+import EmptyState from '@/components/states/EmptyState';
+import ErrorState from '@/components/states/ErrorState';
+import LoadingState from '@/components/states/LoadingState';
+import {
+  DEFAULT_PAGE_SIZE,
+  readFiltersFromSearchParams,
+  writeFiltersToSearchParams,
+} from '@/features/videos/videoMappers';
+import { fetchAllWeeks, fetchCategories, fetchVideos, updateVideoStatus } from '@/features/videos/videoApi';
 
 const Index = () => {
-  const [filters, setFilters] = useState({});
-  const [pagination, setPagination] = useState({ page: 0, size: 10 });
+  const [searchParams, setSearchParams] = useSearchParams();
+  const queryClient = useQueryClient();
 
-  const { data: videoData = { data: [], total: 0 }, isLoading: videosLoading, refetch } = useQuery({
-    queryKey: ['videos', filters, pagination],
-    queryFn: () => fetchVideos({ ...filters, ...pagination }),
+  const filters = readFiltersFromSearchParams(searchParams);
+
+  const videosQuery = useQuery({
+    queryKey: ['videos', filters],
+    queryFn: () => fetchVideos(filters),
   });
 
-  // 分类列表
-  const { data: categories = [], isLoading: categoriesLoading } = useQuery({
+  const categoriesQuery = useQuery({
     queryKey: ['categories'],
     queryFn: fetchCategories,
   });
 
-  // 期数列表 - 一次性加载
-  const { data: weeks = [], isLoading: weeksLoading } = useQuery({
-    queryKey: ['weeks'],
+  const weeksQuery = useQuery({
+    queryKey: ['weeks', 'all'],
     queryFn: fetchAllWeeks,
   });
 
-  const videos = videoData.data || [];
-  const total = videoData.total || 0;
+  const markMutation = useMutation({
+    mutationFn: ({ videoId, status }) => updateVideoStatus(videoId, status),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['videos'] });
+      queryClient.invalidateQueries({ queryKey: ['videos-all'] });
+      queryClient.invalidateQueries({ queryKey: ['videos-by-category'] });
+      queryClient.invalidateQueries({ queryKey: ['videos-by-week'] });
+      toast.success('视频状态已更新');
+    },
+    onError: (error) => {
+      toast.error(error.message || '更新状态失败');
+    },
+  });
 
-  const handleFilterChange = (newFilters) => {
-    setFilters(prev => ({ ...prev, ...newFilters }));
-    setPagination(prev => ({ ...prev, page: 0 })); // 筛选时重置页码
+  const applyFilterChange = (nextValues) => {
+    const nextFilters = {
+      ...filters,
+      ...nextValues,
+      page: 0,
+      size: filters.size || DEFAULT_PAGE_SIZE,
+    };
+
+    setSearchParams(writeFiltersToSearchParams(searchParams, nextFilters));
   };
 
-  const handlePageChange = (newPage) => {
-    setPagination(prev => ({ ...prev, page: newPage }));
-  };
-
-  const handleStatusUpdate = async (videoId, status) => {
-    try {
-      await updateVideoStatus(videoId, status);
-      refetch();
-    } catch (error) {
-      console.error('更新状态失败:', error);
-    }
-  };
-
-  const isLoading = videosLoading || categoriesLoading || weeksLoading;
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-64">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-        <span className="ml-2 text-gray-600">加载中...</span>
-      </div>
+  const handlePageChange = (nextPage) => {
+    setSearchParams(
+      writeFiltersToSearchParams(searchParams, {
+        ...filters,
+        page: nextPage,
+        size: filters.size || DEFAULT_PAGE_SIZE,
+      })
     );
+  };
+
+  if (videosQuery.isLoading || categoriesQuery.isLoading || weeksQuery.isLoading) {
+    return <LoadingState />;
   }
 
-  const totalPages = Math.ceil(total / pagination.size);
+  if (videosQuery.isError || categoriesQuery.isError || weeksQuery.isError) {
+    const message =
+      videosQuery.error?.message || categoriesQuery.error?.message || weeksQuery.error?.message || '页面数据加载失败。';
+
+    return <ErrorState message={message} onRetry={() => window.location.reload()} />;
+  }
+
+  const videos = videosQuery.data.data;
+  const total = videosQuery.data.total;
+  const totalPages = Math.max(1, Math.ceil(total / filters.size));
 
   return (
     <motion.div
@@ -79,15 +103,16 @@ const Index = () => {
         </div>
         <h1 className="mt-4 text-4xl font-black tracking-tight text-slate-900 md:text-5xl">视频管理系统</h1>
         <p className="mx-auto mt-3 max-w-2xl text-base text-slate-600 md:text-lg">
-          更顺手地浏览、筛选和标记你关心的视频内容。
+          首页只负责筛选列表，分类页和周页负责浏览聚合内容。
         </p>
       </motion.div>
 
       <FilterBar
         filters={filters}
-        onFilterChange={handleFilterChange}
-        categories={categories}
-        weeks={weeks}
+        onFilterChange={applyFilterChange}
+        categories={categoriesQuery.data}
+        weeks={weeksQuery.data}
+        disabled={markMutation.isPending}
       />
 
       <motion.div
@@ -96,16 +121,15 @@ const Index = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.14, duration: 0.42 }}
       >
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-semibold text-slate-800">
-            所有视频 (共 {total} 条)
-          </h2>
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-xl font-semibold text-slate-800">所有视频 (共 {total} 条)</h2>
+          <span className="rounded-full bg-white/80 px-4 py-2 text-sm text-slate-600 shadow-sm">
+            第 {filters.page + 1} / {totalPages} 页
+          </span>
         </div>
 
         {videos.length === 0 ? (
-          <div className="text-center py-12">
-            <p className="text-gray-500">暂无视频数据</p>
-          </div>
+          <EmptyState title="暂无视频数据" description="试试放宽筛选条件，或者切换到分类页和每周页浏览。" />
         ) : (
           <>
             <motion.div
@@ -125,26 +149,25 @@ const Index = () => {
                 <VideoCard
                   key={video.id}
                   video={video}
-                  onStatusUpdate={handleStatusUpdate}
+                  onStatusUpdate={(videoId, status) => markMutation.mutate({ videoId, status })}
                   index={index}
                 />
               ))}
             </motion.div>
-            
-            <div className="flex items-center justify-center mt-6 space-x-2">
+
+            <div className="mt-6 flex items-center justify-center space-x-2">
               <button
-                onClick={() => handlePageChange(pagination.page - 1)}
-                disabled={pagination.page === 0}
+                type="button"
+                onClick={() => handlePageChange(filters.page - 1)}
+                disabled={filters.page === 0}
                 className="interactive-lift rounded-full bg-slate-900 px-5 py-2 text-white disabled:cursor-not-allowed disabled:bg-slate-300"
               >
                 上一页
               </button>
-              <span className="rounded-full bg-white/80 px-4 py-2 text-slate-600 shadow-sm">
-                第 {pagination.page + 1} / {totalPages} 页
-              </span>
               <button
-                onClick={() => handlePageChange(pagination.page + 1)}
-                disabled={pagination.page >= totalPages - 1}
+                type="button"
+                onClick={() => handlePageChange(filters.page + 1)}
+                disabled={filters.page >= totalPages - 1}
                 className="interactive-lift rounded-full bg-slate-900 px-5 py-2 text-white disabled:cursor-not-allowed disabled:bg-slate-300"
               >
                 下一页

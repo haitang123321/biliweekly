@@ -1,66 +1,80 @@
-import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { fetchAllVideos } from '../services/videoService';
-import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { Loader2, ArrowLeft } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { ArrowLeft } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import EmptyState from '@/components/states/EmptyState';
+import ErrorState from '@/components/states/ErrorState';
+import LoadingState from '@/components/states/LoadingState';
+import { fetchAllVideos } from '@/features/videos/videoApi';
 
 const StatisticsPage = () => {
-  const { data: videos = [], isLoading } = useQuery({
+  const videosQuery = useQuery({
     queryKey: ['videos-all'],
     queryFn: () => fetchAllVideos(),
   });
 
-  if (isLoading) {
+  if (videosQuery.isLoading) {
+    return <LoadingState />;
+  }
+
+  if (videosQuery.isError) {
+    return <ErrorState message={videosQuery.error.message} onRetry={() => videosQuery.refetch()} />;
+  }
+
+  const videos = videosQuery.data;
+
+  if (videos.length === 0) {
     return (
-      <div className="flex items-center justify-center min-h-64">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-        <span className="ml-2 text-gray-600">加载中...</span>
+      <div className="space-y-6 px-4 py-6 md:px-6">
+        <Link
+          to="/"
+          className="inline-flex items-center rounded-full bg-white/80 px-4 py-2 text-sm font-medium text-blue-700 shadow-sm transition-colors hover:text-blue-900"
+        >
+          <ArrowLeft className="mr-1 h-4 w-4" />
+          返回首页
+        </Link>
+        <EmptyState title="暂无统计数据" description="统计页需要至少一条视频数据才能生成图表。" />
       </div>
     );
   }
 
-  // 统计数据计算
   const totalVideos = videos.length;
-  const watchedVideos = videos.filter((video) => video.isWatched).length;
-  const notInterestedVideos = videos.filter((video) => video.isNotInterested).length;
+  const watchedVideos = videos.filter((video) => video.watched).length;
+  const notInterestedVideos = videos.filter((video) => video.notInterested).length;
 
-  // 分类统计
-  const categoryStats = videos.reduce((acc, video) => {
+  const categoryStats = videos.reduce((accumulator, video) => {
     const category = video.category || '未知';
-    acc[category] = (acc[category] || 0) + 1;
-    return acc;
+    accumulator[category] = (accumulator[category] || 0) + 1;
+    return accumulator;
   }, {});
 
   const categoryData = Object.entries(categoryStats).map(([name, value]) => ({
     name,
     value,
-    percentage: ((value / totalVideos) * 100).toFixed(1)
+    percentage: ((value / totalVideos) * 100).toFixed(1),
   }));
 
-  // UP 主统计
-  const upMasterStats = videos.reduce((acc, video) => {
+  const upMasterStats = videos.reduce((accumulator, video) => {
     const upMaster = video.upMaster || '未知';
-    acc[upMaster] = (acc[upMaster] || 0) + 1;
-    return acc;
+    accumulator[upMaster] = (accumulator[upMaster] || 0) + 1;
+    return accumulator;
   }, {});
 
   const upMasterData = Object.entries(upMasterStats)
     .map(([name, value]) => ({ name, value }))
-    .sort((a, b) => b.value - a.value)
+    .sort((left, right) => right.value - left.value)
     .slice(0, 5);
 
-  // 期数统计
-  const weekStats = videos.reduce((acc, video) => {
+  const weekStats = videos.reduce((accumulator, video) => {
     const week = video.weekId || 0;
-    acc[week] = (acc[week] || 0) + 1;
-    return acc;
+    accumulator[week] = (accumulator[week] || 0) + 1;
+    return accumulator;
   }, {});
 
   const weekData = Object.entries(weekStats)
     .map(([week, count]) => ({ week: `第${week}期`, count }))
-    .sort((a, b) => parseInt(a.week.match(/\d+/)[0]) - parseInt(b.week.match(/\d+/)[0]));
+    .sort((left, right) => parseInt(left.week.match(/\d+/)[0], 10) - parseInt(right.week.match(/\d+/)[0], 10));
 
   const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884D8'];
   const statCards = [
@@ -84,13 +98,16 @@ const StatisticsPage = () => {
         transition={{ delay: 0.06, duration: 0.36 }}
       >
         <div className="space-y-3">
-          <Link to="/" className="inline-flex items-center rounded-full bg-white/80 px-4 py-2 text-sm font-medium text-blue-700 shadow-sm transition-colors hover:text-blue-900">
+          <Link
+            to="/"
+            className="inline-flex items-center rounded-full bg-white/80 px-4 py-2 text-sm font-medium text-blue-700 shadow-sm transition-colors hover:text-blue-900"
+          >
             <ArrowLeft className="mr-1 h-4 w-4" />
             返回首页
           </Link>
           <div>
             <h1 className="text-3xl font-black tracking-tight text-slate-900 md:text-4xl">数据统计</h1>
-            <p className="mt-2 text-slate-600">用更轻快的视图查看视频数据分布与活跃度。</p>
+            <p className="mt-2 text-slate-600">统计页按需懒加载，只在访问时拉取图表依赖。</p>
           </div>
         </div>
         <div className="soft-ring rounded-[24px] bg-white/75 px-5 py-4 backdrop-blur">
@@ -99,7 +116,6 @@ const StatisticsPage = () => {
         </div>
       </motion.div>
 
-      {/* 概览统计 */}
       <motion.div
         className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4"
         initial="hidden"
@@ -128,7 +144,6 @@ const StatisticsPage = () => {
         ))}
       </motion.div>
 
-      {/* 图表区域 */}
       <motion.div
         className="grid grid-cols-1 gap-6 lg:grid-cols-2"
         initial={{ opacity: 0, y: 18 }}
@@ -150,7 +165,7 @@ const StatisticsPage = () => {
                 dataKey="value"
               >
                 {categoryData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
                 ))}
               </Pie>
               <Tooltip />

@@ -1,7 +1,6 @@
-import React from 'react';
 import { Filter } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { categoryGroups, orderDisplayCategories } from '@/features/videos/categoryTaxonomy';
 
 const dedupeByValue = (items) => {
   const seen = new Set();
@@ -18,66 +17,20 @@ const dedupeByValue = (items) => {
   });
 };
 
-const FilterBar = ({ filters, onFilterChange, categories, weeks }) => {
-  const navigate = useNavigate();
+const FilterBar = ({ filters, onFilterChange, categories, weeks, disabled = false }) => {
+  const weekOptions = dedupeByValue(
+    weeks.map((week) => ({
+      value: week.number,
+      label: week.name || `第${week.number}期`,
+    }))
+  );
 
-  // ⭐ 数据标准化处理 - 确保是简单值数组
-  const weekNumbers = Array.isArray(weeks)
-    ? dedupeByValue(weeks.map(w => {
-        if (typeof w === 'number' || typeof w === 'string') {
-          return { value: w, label: `第${w}期` };
-        }
-
-        if (typeof w === 'object') {
-          return {
-            value: w.number ?? w.weekNumber ?? w.id ?? w.value,
-            label: w.name ?? `第${w.number ?? w.weekNumber ?? w.id ?? w.value}期`,
-          };
-        }
-
-        return null;
-      }).filter(Boolean))
-    : [];
-
-  const categoryList = Array.isArray(categories)
-    ? dedupeByValue(categories.map(c => {
-        if (typeof c === 'string' || typeof c === 'number') {
-          return { value: c, label: String(c) };
-        }
-
-        if (typeof c === 'object' && c) {
-          const value = c.name ?? c.category ?? c.value ?? c.id;
-          return {
-            value,
-            label: String(value ?? ''),
-          };
-        }
-
-        return null;
-      }).filter(Boolean))
-    : [];
-
-  const handleWeekChange = (event) => {
-    const nextWeek = event.target.value;
-
-    if (!nextWeek) {
-      onFilterChange({ weekId: null });
-      return;
-    }
-
-    navigate(`/week/${encodeURIComponent(nextWeek)}`);
-  };
-
-  const handleCategoryChange = (event) => {
-    const nextCategory = event.target.value;
-
-    if (!nextCategory) {
-      onFilterChange({ category: null });
-      return;
-    }
-
-    navigate(`/category/${encodeURIComponent(nextCategory)}`);
-  };
+  const categoryOptions = dedupeByValue(
+    orderDisplayCategories(categories).map((category) => ({
+      value: category,
+      label: category,
+    }))
+  );
 
   return (
     <motion.div
@@ -86,72 +39,102 @@ const FilterBar = ({ filters, onFilterChange, categories, weeks }) => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.1, duration: 0.4 }}
     >
-      <div className="flex items-center mb-4">
+      <div className="mb-4 flex items-center">
         <div className="soft-ring flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-600 text-white">
           <Filter className="h-5 w-5" />
         </div>
         <div className="ml-3">
           <h3 className="text-lg font-semibold text-slate-800">筛选条件</h3>
-          <p className="text-sm text-slate-500">按期数、分类和状态快速定位内容</p>
+          <p className="text-sm text-slate-500">使用 URL 查询参数保持筛选状态可分享、可回退</p>
         </div>
       </div>
-      
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">
+          <label htmlFor="week-filter" className="mb-2 block text-sm font-medium text-slate-700">
             期数
           </label>
           <select
+            id="week-filter"
+            disabled={disabled}
             value={filters.weekId || ''}
-            onChange={handleWeekChange}
-            className="interactive-lift w-full rounded-2xl border border-white/70 bg-white/85 px-4 py-3 text-slate-700 shadow-sm outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-100"
+            onChange={(event) => onFilterChange({ weekId: event.target.value })}
+            className="interactive-lift w-full rounded-2xl border border-white/70 bg-white/85 px-4 py-3 text-slate-700 shadow-sm outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <option value="">全部期数</option>
-            {weekNumbers.map(week => (
-              <option key={week.value} value={week.value}>{week.label}</option>
+            {weekOptions.map((week) => (
+              <option key={week.value} value={week.value}>
+                {week.label}
+              </option>
             ))}
           </select>
         </div>
-        
+
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">
+          <label htmlFor="category-filter" className="mb-2 block text-sm font-medium text-slate-700">
             分类
           </label>
           <select
+            id="category-filter"
+            disabled={disabled}
             value={filters.category || ''}
-            onChange={handleCategoryChange}
-            className="interactive-lift w-full rounded-2xl border border-white/70 bg-white/85 px-4 py-3 text-slate-700 shadow-sm outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-100"
+            onChange={(event) => onFilterChange({ category: event.target.value })}
+            className="interactive-lift w-full rounded-2xl border border-white/70 bg-white/85 px-4 py-3 text-slate-700 shadow-sm outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <option value="">全部分类</option>
-            {categoryList.map(category => (
-              <option key={category.value} value={category.value}>{category.label}</option>
+            {categoryOptions.map((category) => (
+              <option key={category.value} value={category.value}>
+                {category.label}
+              </option>
             ))}
           </select>
+          <div className="mt-3 rounded-2xl bg-slate-50/80 p-3 text-xs text-slate-500">
+            <div className="font-medium text-slate-600">当前按大类筛选</div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {categoryGroups.map((group) => (
+                <span key={group.label} className="rounded-full bg-white px-2.5 py-1 text-slate-500 shadow-sm">
+                  {group.label}
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
-        
+
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">
+          <label htmlFor="watched-filter" className="mb-2 block text-sm font-medium text-slate-700">
             观看状态
           </label>
           <select
-            value={filters.isWatched !== undefined ? filters.isWatched : ''}
-            onChange={(e) => onFilterChange({ isWatched: e.target.value !== '' ? e.target.value === 'true' : undefined })}
-            className="interactive-lift w-full rounded-2xl border border-white/70 bg-white/85 px-4 py-3 text-slate-700 shadow-sm outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-100"
+            id="watched-filter"
+            disabled={disabled}
+            value={filters.watched === undefined ? '' : String(filters.watched)}
+            onChange={(event) =>
+              onFilterChange({
+                watched: event.target.value === '' ? undefined : event.target.value === 'true',
+              })
+            }
+            className="interactive-lift w-full rounded-2xl border border-white/70 bg-white/85 px-4 py-3 text-slate-700 shadow-sm outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <option value="">全部状态</option>
             <option value="false">未观看</option>
             <option value="true">已观看</option>
           </select>
         </div>
-        
+
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">
+          <label htmlFor="interest-filter" className="mb-2 block text-sm font-medium text-slate-700">
             兴趣状态
           </label>
           <select
-            value={filters.isNotInterested !== undefined ? filters.isNotInterested : ''}
-            onChange={(e) => onFilterChange({ isNotInterested: e.target.value !== '' ? e.target.value === 'true' : undefined })}
-            className="interactive-lift w-full rounded-2xl border border-white/70 bg-white/85 px-4 py-3 text-slate-700 shadow-sm outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-100"
+            id="interest-filter"
+            disabled={disabled}
+            value={filters.notInterested === undefined ? '' : String(filters.notInterested)}
+            onChange={(event) =>
+              onFilterChange({
+                notInterested: event.target.value === '' ? undefined : event.target.value === 'true',
+              })
+            }
+            className="interactive-lift w-full rounded-2xl border border-white/70 bg-white/85 px-4 py-3 text-slate-700 shadow-sm outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <option value="">全部状态</option>
             <option value="false">感兴趣</option>

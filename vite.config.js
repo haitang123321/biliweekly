@@ -47,9 +47,8 @@ export default defineConfig(async () => {
     server: {
       proxy: {
         '/api': {
-          target: 'http://localhost:8085', // ⚠️ 确认后端实际端口
+          target: 'http://localhost:8085',
           changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/api/, ''),
         },
       },
     },

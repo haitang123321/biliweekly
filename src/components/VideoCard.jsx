@@ -1,57 +1,26 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Eye, ThumbsUp, MessageCircle, CheckCircle, XCircle, Play } from 'lucide-react'; // ⭐ 添加 Play 图标
+import { CheckCircle, Eye, MessageCircle, Play, ThumbsUp, XCircle } from 'lucide-react';
 
-const DEFAULT_THUMBNAIL = '/placeholder.svg';
+const DEFAULT_THUMBNAIL =
+  'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"><rect width="640" height="360" fill="%23e2e8f0"/><text x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23475569" font-family="sans-serif" font-size="28">No Preview</text></svg>';
 
-const VideoCard = React.memo(({ video, onStatusUpdate, index = 0 }) => {
+const VideoCard = ({ video, onStatusUpdate, index = 0 }) => {
   const [imgError, setImgError] = useState(false);
 
-  const safeVideo = {
-    id: video?.id ?? video?.bvid ?? '',
-    thumbnail: video?.cover ?? video?.thumbnail ?? DEFAULT_THUMBNAIL,
-    views: video?.playCount ?? video?.views ?? 0,
-    likes: video?.likeCount ?? video?.likes ?? 0,
-    upMaster: video?.author ?? video?.upMaster ?? '未知',
-    category: video?.categories?.[0] ?? video?.category ?? '',
-    weekId: video?.weekNumber ?? video?.weekId ?? '',
-    tags: video?.tags ?? [],
-    comments: video?.comments ?? [],
-    remdReason: video?.remdReason ?? video?.remd_reason ?? video?.reason ?? '',
-    title: video?.title ?? '未命名视频',
-    url: video?.url ?? '',  // ⭐ 视频播放链接
-    isWatched: video?.userMark?.isWatched ?? video?.isWatched ?? false,
-    isNotInterested: video?.userMark?.isNotInterested ?? video?.isNotInterested ?? false,
-  };
+  const commentPreview = String(video.remdReason ?? '').trim() || '';
 
-  const categoryLabel = String(safeVideo.category ?? '').trim();
-  const commentPreview = String(safeVideo.remdReason ?? '').trim() || (
-    typeof safeVideo.comments[0] === 'object'
-      ? safeVideo.comments[0]?.content ?? ''
-      : safeVideo.comments[0] ?? ''
-  );
-
-  // ⭐ 处理播放点击
   const handlePlayClick = () => {
-    if (safeVideo.url) {
-      window.open(safeVideo.url, '_blank');  // 新标签页打开
+    if (video.url) {
+      window.open(video.url, '_blank', 'noopener,noreferrer');
     }
-  };
-
-  const handleWatchedToggle = (e) => {
-    e.stopPropagation();  // ⭐ 阻止事件冒泡
-    onStatusUpdate(safeVideo.id, { isWatched: !safeVideo.isWatched });
-  };
-
-  const handleInterestToggle = (e) => {
-    e.stopPropagation();  // ⭐ 阻止事件冒泡
-    onStatusUpdate(safeVideo.id, { isNotInterested: !safeVideo.isNotInterested });
   };
 
   return (
     <motion.div
-      className="interactive-lift group overflow-hidden rounded-[24px] border border-white/70 bg-white/88 shadow-[0_14px_34px_rgba(15,23,42,0.08)] cursor-pointer"
-      onClick={handlePlayClick}  // ⭐ 整个卡片可点击
+      className="interactive-lift group cursor-pointer overflow-hidden rounded-[24px] border border-white/70 bg-white/88 shadow-[0_14px_34px_rgba(15,23,42,0.08)]"
+      onClick={handlePlayClick}
       variants={{
         hidden: { opacity: 0, y: 20, scale: 0.98 },
         show: {
@@ -68,112 +37,126 @@ const VideoCard = React.memo(({ video, onStatusUpdate, index = 0 }) => {
       whileHover={{ y: -8 }}
     >
       <div className="relative overflow-hidden">
-        <img 
-          src={imgError ? DEFAULT_THUMBNAIL : safeVideo.thumbnail}
-          alt={safeVideo.title || '视频封面'}
+        <img
+          src={imgError ? DEFAULT_THUMBNAIL : video.thumbnail || DEFAULT_THUMBNAIL}
+          alt={video.title}
           className="h-48 w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
           onError={() => setImgError(true)}
           referrerPolicy="no-referrer"
         />
-        
-        {/* ⭐ 添加播放按钮遮罩层 */}
+
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-950/5 transition-all duration-300 group-hover:bg-slate-950/30">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white/20 backdrop-blur-md transition-all duration-300 group-hover:scale-100 group-hover:opacity-100 scale-75 opacity-0">
-            <Play className="h-8 w-8 text-white" />
+          <div className="flex scale-75 items-center justify-center rounded-full bg-white/20 opacity-0 backdrop-blur-md transition-all duration-300 group-hover:scale-100 group-hover:opacity-100">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full">
+              <Play className="h-8 w-8 text-white" />
+            </div>
           </div>
         </div>
-        
-        {categoryLabel && (
+
+        {video.category ? (
           <div className="absolute right-2 top-2 z-20">
-            <span className="pill-pop rounded-full bg-blue-600 px-3 py-1 text-xs font-medium text-white shadow-md">
-              {categoryLabel}
-            </span>
-          </div>
-        )}
-        {safeVideo.isWatched && (
-          <div className="absolute top-2 left-2 z-20">
-            <CheckCircle className="h-6 w-6 text-green-500 bg-white rounded-full" />
-          </div>
-        )}
-        {safeVideo.isNotInterested && (
-          <div className="absolute top-2 left-2 z-20">
-            <XCircle className="h-6 w-6 text-red-500 bg-white rounded-full" />
-          </div>
-        )}
-      </div>
-      
-      <div className="p-4">
-        {/* ⭐ 标题也可点击 */}
-        <h3 
-          className="mb-2 line-clamp-2 text-base font-semibold leading-6 text-slate-800 transition-colors duration-200 group-hover:text-blue-700"
-          onClick={handlePlayClick}
-        >
-          {safeVideo.title}
-        </h3>
-        
-        <div className="flex flex-wrap gap-1 mb-3">
-          {safeVideo.tags.map((tag, index) => (
-            <span 
-              key={index} 
-              className="pill-pop rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-600"
-              onClick={(e) => e.stopPropagation()}  // ⭐ 标签点击不触发播放
+            <Link
+              to={`/category/${encodeURIComponent(video.category)}`}
+              onClick={(event) => event.stopPropagation()}
+              className="pill-pop rounded-full bg-blue-600 px-3 py-1 text-xs font-medium text-white shadow-md"
             >
+              {video.category}
+            </Link>
+          </div>
+        ) : null}
+
+        {video.watched ? (
+          <div className="absolute left-2 top-2 z-20">
+            <CheckCircle className="h-6 w-6 rounded-full bg-white text-green-500" />
+          </div>
+        ) : null}
+
+        {!video.watched && video.notInterested ? (
+          <div className="absolute left-2 top-2 z-20">
+            <XCircle className="h-6 w-6 rounded-full bg-white text-red-500" />
+          </div>
+        ) : null}
+      </div>
+
+      <div className="p-4">
+        <div className="mb-2 flex items-start justify-between gap-3">
+          <h3 className="line-clamp-2 text-base font-semibold leading-6 text-slate-800 transition-colors duration-200 group-hover:text-blue-700">
+            {video.title}
+          </h3>
+          {video.weekId ? (
+            <Link
+              to={`/week/${encodeURIComponent(video.weekId)}`}
+              onClick={(event) => event.stopPropagation()}
+              className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600"
+            >
+              第{video.weekId}期
+            </Link>
+          ) : null}
+        </div>
+
+        <div className="mb-3 flex flex-wrap gap-1">
+          {video.tags.map((tag) => (
+            <span key={tag} className="pill-pop rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-600">
               {tag}
             </span>
           ))}
         </div>
-        
+
         <div className="mb-3 flex items-center justify-between text-sm text-slate-500">
-          <span>UP 主：{safeVideo.upMaster}</span>
+          <span>UP 主：{video.upMaster}</span>
           <div className="flex items-center space-x-3">
             <div className="flex items-center">
-              <Eye className="h-4 w-4 mr-1" />
-              {safeVideo.views.toLocaleString()}
+              <Eye className="mr-1 h-4 w-4" />
+              {video.views.toLocaleString()}
             </div>
             <div className="flex items-center">
-              <ThumbsUp className="h-4 w-4 mr-1" />
-              {safeVideo.likes}
+              <ThumbsUp className="mr-1 h-4 w-4" />
+              {video.likes.toLocaleString()}
             </div>
           </div>
         </div>
-        
-        {commentPreview && (
+
+        {commentPreview ? (
           <div className="mb-3">
             <div className="mb-1 flex items-center text-sm text-slate-600">
-              <MessageCircle className="h-4 w-4 mr-1" />
-              热门评论
+              <MessageCircle className="mr-1 h-4 w-4" />
+              推荐理由
             </div>
             <div className="rounded-2xl border border-slate-100 bg-slate-50/90 p-3 text-sm text-slate-700">
               {commentPreview}
             </div>
           </div>
-        )}
-        
+        ) : null}
+
         <div className="flex space-x-2">
           <button
-            onClick={handleWatchedToggle}
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onStatusUpdate(video.id, { watched: !video.watched });
+            }}
             className={`interactive-lift flex-1 rounded-2xl px-3 py-2 text-sm font-medium ${
-              safeVideo.isWatched
-                ? 'bg-green-100 text-green-700'
-                : 'bg-slate-100 text-slate-700'
+              video.watched ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-700'
             }`}
           >
-            {safeVideo.isWatched ? '已观看' : '标记已看'}
+            {video.watched ? '已观看' : '标记已看'}
           </button>
           <button
-            onClick={handleInterestToggle}
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onStatusUpdate(video.id, { notInterested: !video.notInterested });
+            }}
             className={`interactive-lift flex-1 rounded-2xl px-3 py-2 text-sm font-medium ${
-              safeVideo.isNotInterested
-                ? 'bg-red-100 text-red-700'
-                : 'bg-slate-100 text-slate-700'
+              video.notInterested ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-700'
             }`}
           >
-            {safeVideo.isNotInterested ? '不感兴趣' : '不感兴趣'}
+            不感兴趣
           </button>
         </div>
       </div>
     </motion.div>
   );
-});
+};
 
 export default VideoCard;
