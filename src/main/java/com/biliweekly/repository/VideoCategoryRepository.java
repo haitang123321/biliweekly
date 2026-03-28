@@ -8,4 +8,5 @@ public interface VideoCategoryRepository extends JpaRepository<VideoCategory, Lo
     List<VideoCategory> findAllByVideoId(Long videoId);
     List<VideoCategory> findAllByVideoIdIn(List<Long> videoIds);
     List<VideoCategory> findAllByCategory(String category);
+    void deleteAllByVideoId(Long videoId);
 }

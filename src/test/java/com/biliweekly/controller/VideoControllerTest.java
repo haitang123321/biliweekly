@@ -2,6 +2,7 @@ package com.biliweekly.controller;
 
 import com.biliweekly.dto.ApiResponse;
 import com.biliweekly.dto.VideoDTO;
+import com.biliweekly.dto.WeeklyImportResponse;
 import com.biliweekly.service.VideoService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +17,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -52,5 +54,29 @@ class VideoControllerTest {
                 .andExpect(jsonPath("$.data[0].watched").value(true));
 
         verify(videoService).listVideos("知识", 3, true, false, 0, 10);
+    }
+
+    @Test
+    void importWeeklyDelegatesToService() throws Exception {
+        WeeklyImportResponse response = new WeeklyImportResponse();
+        response.total = 2;
+        response.imported = 1;
+        response.updated = 1;
+
+        when(videoService.importWeekly(org.mockito.ArgumentMatchers.any()))
+                .thenReturn(new ApiResponse<>(response));
+
+        mockMvc.perform(post("/api/videos/import-weekly")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "rawText": "{\\"code\\":0,\\"data\\":{\\"config\\":{\\"number\\":364},\\"list\\":[]}}"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("success"))
+                .andExpect(jsonPath("$.data.total").value(2))
+                .andExpect(jsonPath("$.data.imported").value(1))
+                .andExpect(jsonPath("$.data.updated").value(1));
     }
 }

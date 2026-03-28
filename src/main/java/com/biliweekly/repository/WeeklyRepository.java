@@ -5,6 +5,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import com.biliweekly.entity.Weekly;
 
+import java.util.Optional;
+
 public interface WeeklyRepository extends JpaRepository<Weekly, Long> {
     Page<Weekly> findAll(Pageable pageable);
+    Optional<Weekly> findByNumber(Integer number);
 }

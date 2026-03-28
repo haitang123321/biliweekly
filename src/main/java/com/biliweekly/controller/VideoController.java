@@ -3,6 +3,8 @@ package com.biliweekly.controller;
 import com.biliweekly.dto.ApiResponse;
 import com.biliweekly.dto.VideoDTO;
 import com.biliweekly.dto.WeekOptionDTO;
+import com.biliweekly.dto.WeeklyImportRequest;
+import com.biliweekly.dto.WeeklyImportResponse;
 import com.biliweekly.entity.Video;
 import com.biliweekly.service.VideoService;
 import org.springframework.web.bind.annotation.*;
@@ -49,6 +51,11 @@ public class VideoController {
     @PostMapping
     public ApiResponse<VideoDTO> create(@RequestBody Video video) {
         return videoService.createVideo(video);
+    }
+
+    @PostMapping("/import-weekly")
+    public ApiResponse<WeeklyImportResponse> importWeekly(@RequestBody WeeklyImportRequest request) {
+        return videoService.importWeekly(request);
     }
 
     @DeleteMapping("/{id}")

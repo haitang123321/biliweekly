@@ -2,26 +2,34 @@ package com.biliweekly.service;
 
 import com.biliweekly.dto.ApiResponse;
 import com.biliweekly.dto.VideoDTO;
+import com.biliweekly.dto.WeeklyImportRequest;
 import com.biliweekly.entity.UserMark;
 import com.biliweekly.entity.Video;
 import com.biliweekly.entity.VideoCategory;
+import com.biliweekly.entity.Weekly;
 import com.biliweekly.repository.UserMarkRepository;
 import com.biliweekly.repository.VideoCategoryRepository;
 import com.biliweekly.repository.VideoRepository;
 import com.biliweekly.repository.WeeklyRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -38,6 +46,9 @@ class VideoServiceTest {
 
     @Mock
     private WeeklyRepository weeklyRepository;
+
+    @Spy
+    private ObjectMapper objectMapper = new ObjectMapper();
 
     @InjectMocks
     private VideoService videoService;
@@ -76,5 +87,79 @@ class VideoServiceTest {
         assertThat(response.data.get(0).category).isEqualTo("知识");
         assertThat(response.data.get(0).watched).isTrue();
         assertThat(response.data.get(0).notInterested).isFalse();
+    }
+
+    @Test
+    void importWeeklyUpsertsWeeklyAndVideos() {
+        WeeklyImportRequest request = new WeeklyImportRequest();
+        request.rawText = """
+                {
+                  "code": 0,
+                  "data": {
+                    "config": {
+                      "number": 364,
+                      "subject": "神级AI纯爱电影",
+                      "stime": 1772726400,
+                      "name": "2026第364期 03.06 - 03.12",
+                      "label": "第364期(0313更新)"
+                    },
+                    "list": [
+                      {
+                        "bvid": "BV1DFNTzPEAk",
+                        "title": "《鸽羽》",
+                        "pic": "cover.jpg",
+                        "duration": 590,
+                        "tname": "影视剪辑",
+                        "tnamev2": "影视正片搬运",
+                        "pid_name_v2": "影视",
+                        "rcmd_reason": "这集真神了",
+                        "pubdate": 1772940593,
+                        "short_link_v2": "https://b23.tv/BV1DFNTzPEAk",
+                        "owner": {
+                          "name": "孤独的xx",
+                          "mid": 398704314
+                        },
+                        "stat": {
+                          "view": 2545148,
+                          "like": 363183
+                        }
+                      }
+                    ]
+                  }
+                }
+                """;
+
+        when(weeklyRepository.findByNumber(364)).thenReturn(Optional.empty());
+        when(videoRepository.findByBvid("BV1DFNTzPEAk")).thenReturn(Optional.empty());
+        when(weeklyRepository.save(any(Weekly.class))).thenAnswer(invocation -> {
+            Weekly weekly = invocation.getArgument(0);
+            weekly.id = 1L;
+            return weekly;
+        });
+        when(videoRepository.save(any(Video.class))).thenAnswer(invocation -> {
+            Video saved = invocation.getArgument(0);
+            saved.id = 2L;
+            return saved;
+        });
+
+        ApiResponse<?> response = videoService.importWeekly(request);
+
+        assertThat(response.status).isEqualTo("success");
+        verify(weeklyRepository).save(argThat(weekly ->
+                weekly.number.equals(364) &&
+                        "神级AI纯爱电影".equals(weekly.subject) &&
+                        "2026第364期 03.06 - 03.12".equals(weekly.name) &&
+                        "第364期(0313更新)".equals(weekly.label)
+        ));
+        verify(videoRepository).save(argThat(video ->
+                "BV1DFNTzPEAk".equals(video.bvid) &&
+                        "《鸽羽》".equals(video.title) &&
+                        "影视剪辑".equals(video.tname) &&
+                        "影视正片搬运".equals(video.tnamev2) &&
+                        "影视".equals(video.pidNameV2) &&
+                        video.weekNumber.equals(364)
+        ));
+        verify(videoCategoryRepository).deleteAllByVideoId(2L);
+        verify(videoCategoryRepository, times(3)).save(any(VideoCategory.class));
     }
 }
