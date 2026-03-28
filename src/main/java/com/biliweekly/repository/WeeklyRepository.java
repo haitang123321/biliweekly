@@ -1,0 +1,10 @@
+package com.biliweekly.repository;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import com.biliweekly.entity.Weekly;
+
+public interface WeeklyRepository extends JpaRepository<Weekly, Long> {
+    Page<Weekly> findAll(Pageable pageable);
+}
