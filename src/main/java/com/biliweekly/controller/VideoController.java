@@ -28,7 +28,7 @@ public class VideoController {
                                             @RequestParam(required = false) Boolean watched,
                                             @RequestParam(required = false) Boolean notInterested,
                                             @RequestParam(defaultValue = "0") int page,
-                                            @RequestParam(defaultValue = "10") int size) {
+                                            @RequestParam(defaultValue = "50") int size) {
         return videoService.listVideos(category, weekId, watched, notInterested, page, size);
     }
 
@@ -44,8 +44,10 @@ public class VideoController {
     }
 
     @GetMapping("/week/{weekNumber}")
-    public ApiResponse<List<VideoDTO>> getByWeek(@PathVariable Integer weekNumber) {
-        return videoService.getVideosByWeek(weekNumber);
+    public ApiResponse<List<VideoDTO>> getByWeek(@PathVariable Integer weekNumber,
+                                                 @RequestParam(defaultValue = "0") int page,
+                                                 @RequestParam(defaultValue = "50") int size) {
+        return videoService.listVideos(null, weekNumber, null, null, page, size);
     }
 
     @PostMapping
@@ -70,7 +72,7 @@ public class VideoController {
 
     @GetMapping("/weeks")
     public ApiResponse<List<WeekOptionDTO>> getWeeks(@RequestParam(defaultValue = "0") int page,
-                                                     @RequestParam(defaultValue = "10") int size) {
+                                                     @RequestParam(defaultValue = "50") int size) {
         return videoService.getWeeks(page, size);
     }
 }
