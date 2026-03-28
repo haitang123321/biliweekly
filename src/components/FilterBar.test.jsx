@@ -11,7 +11,6 @@ describe('FilterBar', () => {
         <FilterBar
           filters={{ category: '', weekId: '', watched: undefined, notInterested: undefined }}
           onFilterChange={onFilterChange}
-          categories={['知识']}
           weeks={[{ number: 1, name: '第1期' }]}
         />
       </MemoryRouter>

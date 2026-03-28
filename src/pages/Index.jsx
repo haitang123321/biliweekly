@@ -12,7 +12,7 @@ import {
   readFiltersFromSearchParams,
   writeFiltersToSearchParams,
 } from '@/features/videos/videoMappers';
-import { fetchAllWeeks, fetchCategories, fetchVideos, updateVideoStatus } from '@/features/videos/videoApi';
+import { fetchAllWeeks, fetchVideos, updateVideoStatus } from '@/features/videos/videoApi';
 
 const Index = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -23,11 +23,6 @@ const Index = () => {
   const videosQuery = useQuery({
     queryKey: ['videos', filters],
     queryFn: () => fetchVideos(filters),
-  });
-
-  const categoriesQuery = useQuery({
-    queryKey: ['categories'],
-    queryFn: fetchCategories,
   });
 
   const weeksQuery = useQuery({
@@ -70,13 +65,12 @@ const Index = () => {
     );
   };
 
-  if (videosQuery.isLoading || categoriesQuery.isLoading || weeksQuery.isLoading) {
+  if (videosQuery.isLoading || weeksQuery.isLoading) {
     return <LoadingState />;
   }
 
-  if (videosQuery.isError || categoriesQuery.isError || weeksQuery.isError) {
-    const message =
-      videosQuery.error?.message || categoriesQuery.error?.message || weeksQuery.error?.message || '页面数据加载失败。';
+  if (videosQuery.isError || weeksQuery.isError) {
+    const message = videosQuery.error?.message || weeksQuery.error?.message || '页面数据加载失败。';
 
     return <ErrorState message={message} onRetry={() => window.location.reload()} />;
   }
@@ -110,7 +104,6 @@ const Index = () => {
       <FilterBar
         filters={filters}
         onFilterChange={applyFilterChange}
-        categories={categoriesQuery.data}
         weeks={weeksQuery.data}
         disabled={markMutation.isPending}
       />

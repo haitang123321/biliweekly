@@ -1,6 +1,6 @@
 import { Filter } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { categoryGroups, orderDisplayCategories } from '@/features/videos/categoryTaxonomy';
+import { categoryGroups, topLevelCategories } from '@/features/videos/categoryTaxonomy';
 
 const dedupeByValue = (items) => {
   const seen = new Set();
@@ -17,7 +17,7 @@ const dedupeByValue = (items) => {
   });
 };
 
-const FilterBar = ({ filters, onFilterChange, categories, weeks, disabled = false }) => {
+const FilterBar = ({ filters, onFilterChange, weeks, disabled = false }) => {
   const weekOptions = dedupeByValue(
     weeks.map((week) => ({
       value: week.number,
@@ -26,7 +26,7 @@ const FilterBar = ({ filters, onFilterChange, categories, weeks, disabled = fals
   );
 
   const categoryOptions = dedupeByValue(
-    orderDisplayCategories(categories).map((category) => ({
+    topLevelCategories.map((category) => ({
       value: category,
       label: category,
     }))

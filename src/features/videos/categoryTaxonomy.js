@@ -48,6 +48,8 @@ export const categoryGroups = orderedCategoryGroups.map((group) => ({
   children: [...new Set(group.children)],
 }));
 
+export const topLevelCategories = categoryGroups.map((group) => group.label);
+
 export const toDisplayCategory = (category) => {
   if (!category) {
     return '';
