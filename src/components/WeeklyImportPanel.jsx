@@ -34,14 +34,14 @@ const WeeklyImportPanel = ({ onImport, isImporting = false }) => {
           </div>
           <h2 className="mt-3 text-2xl font-black tracking-tight text-slate-900">粘贴接口 JSON 后批量入库</h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-            当前策略只做新增，不覆盖已存在视频。去重键使用 `bvid`，已存在的记录会跳过，避免把你手工维护的观看状态和备注冲掉。
+            导入由后端处理。按 `week.number` 写入期信息，按 `bvid` 去重视频；若视频已存在，只更新基础字段，不覆盖你已有的观看状态和备注。
           </p>
         </div>
         <div className="rounded-3xl bg-slate-50/80 p-4 text-sm text-slate-600 shadow-sm">
           <div className="font-semibold text-slate-800">更新规则</div>
           <div className="mt-2">1. 按 `config.number` 识别期数。</div>
-          <div className="mt-1">2. 按 `bvid` 去重，只新增缺失视频。</div>
-          <div className="mt-1">3. 已存在记录保留原有状态，不自动覆盖。</div>
+          <div className="mt-1">2. 按 `bvid` 去重，新增缺失视频。</div>
+          <div className="mt-1">3. 已存在视频只更新基础信息，保留状态字段。</div>
         </div>
       </div>
 
@@ -103,7 +103,7 @@ const WeeklyImportPanel = ({ onImport, isImporting = false }) => {
           <div className="rounded-3xl bg-slate-50/80 p-4 shadow-sm">
             <div className="text-xs uppercase tracking-[0.2em] text-slate-400">视频数</div>
             <div className="mt-2 text-2xl font-black text-slate-900">{preview.videos.length}</div>
-            <div className="mt-1 text-sm text-slate-500">将按 `bvid` 去重导入</div>
+            <div className="mt-1 text-sm text-slate-500">将由后端按 `bvid` 去重写库</div>
           </div>
         </div>
       ) : null}

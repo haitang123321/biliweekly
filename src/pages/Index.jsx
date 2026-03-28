@@ -53,15 +53,9 @@ const Index = () => {
       queryClient.invalidateQueries({ queryKey: ['videos-by-category'] });
       queryClient.invalidateQueries({ queryKey: ['videos-by-week'] });
       queryClient.invalidateQueries({ queryKey: ['weeks'] });
-
-      if (result.failed > 0) {
-        toast.warning(
-          `第${result.week.number}期导入完成：新增 ${result.imported}，跳过 ${result.skipped}，失败 ${result.failed}`
-        );
-        return;
-      }
-
-      toast.success(`第${result.week.number}期导入完成：新增 ${result.imported}，跳过 ${result.skipped}`);
+      toast.success(
+        `第${result.week.number}期导入完成：新增 ${result.imported}，更新 ${result.updated}，共 ${result.total}`
+      );
     },
     onError: (error) => {
       toast.error(error.message || '导入失败');

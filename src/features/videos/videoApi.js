@@ -1,6 +1,5 @@
 import { apiClient } from '@/lib/apiClient';
 import { buildVideoQueryParams, normalizeVideo, normalizeWeekOption } from './videoMappers';
-import { parseWeeklyImportPayload } from './videoImport';
 
 const normalizeVideoListResponse = (response) => ({
   data: Array.isArray(response.data) ? response.data.map(normalizeVideo) : [],
@@ -102,40 +101,6 @@ export const createVideo = async (videoData) => {
 export const deleteVideo = async (id) => apiClient.delete(`/videos/${id}`);
 
 export const importWeeklyVideos = async (rawText) => {
-  const parsed = parseWeeklyImportPayload(rawText);
-  const existingVideos = await fetchAllVideos();
-  const existingBvids = new Set(
-    existingVideos.map((video) => String(video?.bvid ?? '').trim()).filter(Boolean)
-  );
-
-  const result = {
-    week: parsed.week,
-    total: parsed.videos.length,
-    imported: 0,
-    skipped: 0,
-    failed: 0,
-    failures: [],
-  };
-
-  for (const video of parsed.videos) {
-    if (existingBvids.has(video.bvid)) {
-      result.skipped += 1;
-      continue;
-    }
-
-    try {
-      await createVideo(video);
-      existingBvids.add(video.bvid);
-      result.imported += 1;
-    } catch (error) {
-      result.failed += 1;
-      result.failures.push({
-        bvid: video.bvid,
-        title: video.title,
-        message: error.message || '导入失败',
-      });
-    }
-  }
-
-  return result;
+  const response = await apiClient.post('/videos/import-weekly', { rawText });
+  return response.data;
 };
