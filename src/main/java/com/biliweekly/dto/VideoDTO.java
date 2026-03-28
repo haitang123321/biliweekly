@@ -6,22 +6,20 @@ public class VideoDTO {
     public Long id;
     public String bvid;
     public String title;
-    public String author;
-    public String cover;
-    public Long playCount;
-    public Long likeCount;
-    public String reason;
+    public String thumbnail;
+    public Long views;
+    public Long likes;
+    public String upMaster;
+    public String category;
+    public Integer weekId;
     public List<String> tags;
-    public Integer weekNumber;
-    public String url;
     public List<CommentDTO> comments;
-    public List<String> categories;
-    public UserMarkDTO userMark;
-
-    public Long ownerMid;
+    public String remdReason;
+    public String url;
     public Integer duration;
-    public String tname;
-    public String tnamev2;
-    public String pidNameV2;
-    public Long pubdate;
+    public List<String> categories;
+    public Boolean watched;
+    public Boolean notInterested;
+    public String note;
+    public Long publishedAt;
 }

@@ -19,4 +19,11 @@ public class ApiResponse<T> {
         this.data = data;
         this.total = total;
     }
+
+    public ApiResponse(T data) {
+        this.status = "success";
+        this.message = "success";
+        this.data = data;
+        this.total = data == null ? 0 : 1;
+    }
 }
