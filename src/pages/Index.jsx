@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { useSearchParams } from 'react-router-dom';
 import FilterBar from '@/components/FilterBar';
 import VideoCard from '@/components/VideoCard';
+import WeeklyImportPanel from '@/components/WeeklyImportPanel';
 import EmptyState from '@/components/states/EmptyState';
 import ErrorState from '@/components/states/ErrorState';
 import LoadingState from '@/components/states/LoadingState';
@@ -12,7 +13,7 @@ import {
   readFiltersFromSearchParams,
   writeFiltersToSearchParams,
 } from '@/features/videos/videoMappers';
-import { fetchAllWeeks, fetchVideos, updateVideoStatus } from '@/features/videos/videoApi';
+import { fetchAllWeeks, fetchVideos, importWeeklyVideos, updateVideoStatus } from '@/features/videos/videoApi';
 
 const Index = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -41,6 +42,29 @@ const Index = () => {
     },
     onError: (error) => {
       toast.error(error.message || '更新状态失败');
+    },
+  });
+
+  const importMutation = useMutation({
+    mutationFn: importWeeklyVideos,
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({ queryKey: ['videos'] });
+      queryClient.invalidateQueries({ queryKey: ['videos-all'] });
+      queryClient.invalidateQueries({ queryKey: ['videos-by-category'] });
+      queryClient.invalidateQueries({ queryKey: ['videos-by-week'] });
+      queryClient.invalidateQueries({ queryKey: ['weeks'] });
+
+      if (result.failed > 0) {
+        toast.warning(
+          `第${result.week.number}期导入完成：新增 ${result.imported}，跳过 ${result.skipped}，失败 ${result.failed}`
+        );
+        return;
+      }
+
+      toast.success(`第${result.week.number}期导入完成：新增 ${result.imported}，跳过 ${result.skipped}`);
+    },
+    onError: (error) => {
+      toast.error(error.message || '导入失败');
     },
   });
 
@@ -101,11 +125,13 @@ const Index = () => {
         </p>
       </motion.div>
 
+      <WeeklyImportPanel onImport={(rawText) => importMutation.mutate(rawText)} isImporting={importMutation.isPending} />
+
       <FilterBar
         filters={filters}
         onFilterChange={applyFilterChange}
         weeks={weeksQuery.data}
-        disabled={markMutation.isPending}
+        disabled={markMutation.isPending || importMutation.isPending}
       />
 
       <motion.div
