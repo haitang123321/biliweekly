@@ -30,11 +30,9 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -183,21 +181,14 @@ public class VideoService {
 
     @Cacheable(value = "categories", key = "'all'")
     public ApiResponse<List<String>> getCategories() {
-        Set<String> rawCategories = new LinkedHashSet<>();
-        rawCategories.addAll(videoCategoryRepository.findAll().stream()
+        List<String> categoryList = videoCategoryRepository.findAll().stream()
                 .map(VideoCategory::getCategory)
                 .filter(Objects::nonNull)
                 .map(String::trim)
                 .filter(value -> !value.isEmpty())
-                .toList());
-        rawCategories.addAll(videoRepository.findAll().stream()
-                .map(Video::getTname)
-                .filter(Objects::nonNull)
-                .map(String::trim)
-                .filter(value -> !value.isEmpty())
-                .toList());
-
-        List<String> categoryList = CategoryTaxonomy.listDisplayCategories(rawCategories);
+                .distinct()
+                .sorted()
+                .toList();
         return new ApiResponse<>(categoryList, categoryList.size());
     }
 
@@ -231,18 +222,15 @@ public class VideoService {
             }
 
             if (category != null && !category.isBlank()) {
-                List<String> categoryMatches = CategoryTaxonomy.resolveRawCategories(category);
-                Predicate directCategoryMatch = root.get("tname").in(categoryMatches);
-
                 var categorySubquery = query.subquery(Long.class);
                 var videoCategory = categorySubquery.from(VideoCategory.class);
                 categorySubquery.select(cb.literal(1L));
                 categorySubquery.where(
                         cb.equal(videoCategory.get("videoId"), root.get("id")),
-                        videoCategory.get("category").in(categoryMatches)
+                        cb.equal(videoCategory.get("category"), category)
                 );
 
-                predicates.add(cb.or(directCategoryMatch, cb.exists(categorySubquery)));
+                predicates.add(cb.exists(categorySubquery));
             }
 
             if (watched != null) {
@@ -299,8 +287,8 @@ public class VideoService {
                                 Map<Long, List<String>> categoriesByVideoId,
                                 Map<Long, UserMark> marksByVideoId) {
         List<String> categories = new ArrayList<>(categoriesByVideoId.getOrDefault(video.id, Collections.emptyList()));
-        if (categories.isEmpty() && video.getTname() != null && !video.getTname().isBlank()) {
-            categories.add(video.getTname().trim());
+        if (categories.isEmpty()) {
+            categories.add(resolvePrimaryCategory(video.getPidNameV2()));
         }
 
         UserMark mark = marksByVideoId.isEmpty()
@@ -315,7 +303,7 @@ public class VideoService {
         dto.views = video.playCount;
         dto.likes = video.likeCount;
         dto.upMaster = video.author;
-        dto.category = CategoryTaxonomy.toDisplayCategory(categories.isEmpty() ? video.getTname() : categories.get(0));
+        dto.category = categories.get(0);
         dto.weekId = video.weekNumber;
         dto.tags = video.tags == null ? Collections.emptyList() : video.tags;
         dto.comments = Collections.emptyList();
@@ -389,7 +377,7 @@ public class VideoService {
                         item.path("short_link_v2").asText(""),
                         "https://www.bilibili.com/video/" + bvid
                 );
-                video.categories = dedupeCategories(video.pidNameV2, video.tname, video.tnameV2);
+                video.categories = List.of(resolvePrimaryCategory(video.pidNameV2));
                 parsed.videos.add(video);
             }
 
@@ -410,19 +398,12 @@ public class VideoService {
         }
     }
 
-    private List<String> dedupeCategories(String... categories) {
-        LinkedHashSet<String> deduped = new LinkedHashSet<>();
-
-        for (String category : categories) {
-            if (category != null) {
-                String trimmed = category.trim();
-                if (!trimmed.isEmpty()) {
-                    deduped.add(trimmed);
-                }
-            }
+    private String resolvePrimaryCategory(String pidNameV2) {
+        if (pidNameV2 == null || pidNameV2.isBlank()) {
+            return "其他";
         }
 
-        return new ArrayList<>(deduped);
+        return pidNameV2.trim();
     }
 
     private String firstNonBlank(String... values) {
