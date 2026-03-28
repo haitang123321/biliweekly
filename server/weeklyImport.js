@@ -18,6 +18,11 @@ const toInt = (value, fallback = 0) => {
   return Number.isFinite(next) ? next : fallback;
 };
 
+const resolvePrimaryCategory = (value) => {
+  const category = String(value ?? '').trim();
+  return category || '其他';
+};
+
 export const parseWeeklyImportPayload = (rawText) => {
   let parsed;
 
@@ -59,7 +64,7 @@ export const parseWeeklyImportPayload = (rawText) => {
         duration: toInt(item?.duration, 0),
         tname: String(item?.tname ?? '').trim(),
         tname_v2: String(item?.tnamev2 ?? '').trim(),
-        pid_name_v2: String(item?.pid_name_v2 ?? '').trim(),
+        pid_name_v2: resolvePrimaryCategory(item?.pid_name_v2),
         rcmd_reason: String(item?.rcmd_reason ?? '').trim(),
         week_number: toInt(config.number, 0),
         pubdate: toIsoString(item?.pubdate ?? item?.ctime),

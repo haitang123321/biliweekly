@@ -2,7 +2,6 @@ import { createServer } from 'node:http';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { toDisplayCategory } from '../src/features/videos/categoryTaxonomy.js';
 import { parseWeeklyImportPayload } from './weeklyImport.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -48,6 +47,11 @@ const writeDatabase = async (data) => {
   await fs.writeFile(DATA_FILE, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
 };
 
+const resolvePrimaryCategory = (value) => {
+  const category = String(value ?? '').trim();
+  return category || '其他';
+};
+
 const normalizeVideoForClient = (video) => ({
   id: video.id,
   bvid: video.bvid,
@@ -56,8 +60,8 @@ const normalizeVideoForClient = (video) => ({
   views: video.play_count,
   likes: video.like_count,
   upMaster: video.author,
-  category: video.tname,
-  categories: [video.pid_name_v2, video.tname, video.tname_v2].filter(Boolean),
+  category: resolvePrimaryCategory(video.pid_name_v2),
+  categories: [resolvePrimaryCategory(video.pid_name_v2)],
   weekId: video.week_number,
   tags: [],
   comments: [],
@@ -101,10 +105,7 @@ const filterVideos = (videos, searchParams) => {
 
   return videos.filter((video) => {
     if (category) {
-      const matchValues = [video.pid_name_v2, video.tname, video.tname_v2].filter(Boolean);
-      const displayValues = [...new Set(matchValues.map((value) => toDisplayCategory(value)).filter(Boolean))];
-
-      if (!matchValues.includes(category) && !displayValues.includes(category)) {
+      if (resolvePrimaryCategory(video.pid_name_v2) !== category) {
         return false;
       }
     }
@@ -258,8 +259,7 @@ const server = createServer(async (request, response) => {
       const categories = [
         ...new Set(
           database.videos
-            .flatMap((video) => [video.pid_name_v2, video.tname, video.tname_v2])
-            .map((value) => toDisplayCategory(value))
+            .map((video) => resolvePrimaryCategory(video.pid_name_v2))
         ),
       ]
         .filter(Boolean)
@@ -305,7 +305,7 @@ const server = createServer(async (request, response) => {
         duration: Number(body.duration ?? 0),
         tname: body.tname ?? body.category ?? '',
         tname_v2: body.tname_v2 ?? '',
-        pid_name_v2: body.pid_name_v2 ?? '',
+        pid_name_v2: body.pid_name_v2 ?? '其他',
         rcmd_reason: body.rcmd_reason ?? body.remdReason ?? '',
         week_number: Number(body.week_number ?? body.weekId ?? 0),
         pubdate: body.pubdate ?? body.publishedAt ?? null,

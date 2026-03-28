@@ -1,5 +1,3 @@
-import { toDisplayCategory } from "./categoryTaxonomy";
-
 export const DEFAULT_PAGE_SIZE = 10;
 
 export const normalizeVideo = (video = {}) => ({
@@ -10,8 +8,8 @@ export const normalizeVideo = (video = {}) => ({
   views: video.views ?? 0,
   likes: video.likes ?? 0,
   upMaster: video.upMaster ?? '未知',
-  category: toDisplayCategory(video.category ?? ''),
-  categories: Array.isArray(video.categories) ? video.categories : [],
+  category: String(video.category ?? '').trim() || '其他',
+  categories: Array.isArray(video.categories) && video.categories.length > 0 ? video.categories : [String(video.category ?? '').trim() || '其他'],
   weekId: video.weekId ?? '',
   tags: Array.isArray(video.tags) ? video.tags : [],
   comments: Array.isArray(video.comments) ? video.comments : [],

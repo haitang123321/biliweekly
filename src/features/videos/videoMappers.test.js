@@ -12,7 +12,7 @@ describe('videoMappers', () => {
         id: 1,
         title: 'demo',
         views: 12,
-        category: '科学科普',
+        category: '影视',
         watched: true,
         notInterested: false,
       })
@@ -21,7 +21,7 @@ describe('videoMappers', () => {
         id: 1,
         title: 'demo',
         views: 12,
-        category: '知识',
+        category: '影视',
         watched: true,
         notInterested: false,
       })

@@ -12,8 +12,10 @@ const toIsoString = (value) => {
   return millis ? new Date(millis).toISOString() : null;
 };
 
-const dedupeStrings = (values = []) =>
-  [...new Set(values.map((value) => String(value ?? '').trim()).filter(Boolean))];
+const resolvePrimaryCategory = (value) => {
+  const category = String(value ?? '').trim();
+  return category || '其他';
+};
 
 const normalizeImportedVideo = (item, config) => {
   const bvid = String(item?.bvid ?? '').trim();
@@ -29,8 +31,8 @@ const normalizeImportedVideo = (item, config) => {
     views: item?.stat?.view ?? item?.stat?.vv ?? 0,
     likes: item?.stat?.like ?? 0,
     upMaster: item?.owner?.name ?? '未知',
-    category: item?.tname ?? item?.tnamev2 ?? item?.pid_name_v2 ?? '',
-    categories: dedupeStrings([item?.pid_name_v2, item?.tname, item?.tnamev2]),
+    category: resolvePrimaryCategory(item?.pid_name_v2),
+    categories: [resolvePrimaryCategory(item?.pid_name_v2)],
     weekId: config?.number ?? '',
     weekName: config?.name ?? '',
     weekLabel: config?.label ?? '',

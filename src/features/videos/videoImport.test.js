@@ -61,8 +61,8 @@ describe('videoImport', () => {
           views: 2545148,
           likes: 363183,
           upMaster: '孤独的xx',
-          category: '影视剪辑',
-          categories: ['影视', '影视剪辑', '影视正片搬运'],
+          category: '影视',
+          categories: ['影视'],
           weekId: 364,
           weekName: '2026第364期 03.06 - 03.12',
           weekLabel: '第364期(0313更新)',
@@ -85,5 +85,22 @@ describe('videoImport', () => {
 
   it('throws on invalid json', () => {
     expect(() => parseWeeklyImportPayload('{')).toThrow('JSON 解析失败，请粘贴完整接口内容');
+  });
+
+  it('falls back to 其他 when pid_name_v2 is empty', () => {
+    const payload = {
+      code: 0,
+      data: {
+        config: { number: 1 },
+        list: [{ bvid: 'BV1xx', pid_name_v2: '', title: 'demo' }],
+      },
+    };
+
+    expect(parseWeeklyImportPayload(JSON.stringify(payload)).videos[0]).toEqual(
+      expect.objectContaining({
+        category: '其他',
+        categories: ['其他'],
+      })
+    );
   });
 });
