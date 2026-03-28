@@ -47,6 +47,8 @@ const writeDatabase = async (data) => {
   await fs.writeFile(DATA_FILE, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
 };
 
+const DEFAULT_PAGE_SIZE = 50;
+
 const resolvePrimaryCategory = (value) => {
   const category = String(value ?? '').trim();
   return category || '其他';
@@ -226,7 +228,7 @@ const server = createServer(async (request, response) => {
     if (request.method === 'GET' && pathname === '/api/videos') {
       const database = await readDatabase();
       const page = Number(url.searchParams.get('page') ?? 0);
-      const size = Number(url.searchParams.get('size') ?? 10);
+      const size = Number(url.searchParams.get('size') ?? DEFAULT_PAGE_SIZE);
       const filtered = sortVideos(filterVideos(database.videos, url.searchParams));
       const items = paginate(filtered, page, size).map(normalizeVideoForClient);
 
@@ -237,16 +239,19 @@ const server = createServer(async (request, response) => {
     if (request.method === 'GET' && pathname.startsWith('/api/videos/week/')) {
       const weekNumber = pathname.split('/').pop();
       const database = await readDatabase();
-      const items = sortVideos(database.videos.filter((video) => String(video.week_number) === String(weekNumber)));
+      const page = Number(url.searchParams.get('page') ?? 0);
+      const size = Number(url.searchParams.get('size') ?? DEFAULT_PAGE_SIZE);
+      const filtered = sortVideos(database.videos.filter((video) => String(video.week_number) === String(weekNumber)));
+      const items = paginate(filtered, page, size);
 
-      sendJson(response, 200, success(items.map(normalizeVideoForClient), { total: items.length }));
+      sendJson(response, 200, success(items.map(normalizeVideoForClient), { total: filtered.length }));
       return;
     }
 
     if (request.method === 'GET' && pathname === '/api/videos/weeks') {
       const database = await readDatabase();
       const page = Number(url.searchParams.get('page') ?? 0);
-      const size = Number(url.searchParams.get('size') ?? 10);
+      const size = Number(url.searchParams.get('size') ?? DEFAULT_PAGE_SIZE);
       const weeks = [...database.weekly].sort((left, right) => right.number - left.number);
       const items = paginate(weeks, page, size).map(normalizeWeekForClient);
 

@@ -1,5 +1,5 @@
 import { apiClient } from '@/lib/apiClient';
-import { buildVideoQueryParams, normalizeVideo, normalizeWeekOption } from './videoMappers';
+import { buildVideoQueryParams, DEFAULT_PAGE_SIZE, normalizeVideo, normalizeWeekOption } from './videoMappers';
 
 const normalizeVideoListResponse = (response) => ({
   data: Array.isArray(response.data) ? response.data.map(normalizeVideo) : [],
@@ -18,7 +18,7 @@ export const fetchAllVideos = async (filters = {}) => {
   const allVideos = [];
   let page = 0;
   let hasMore = true;
-  const size = 100;
+  const size = DEFAULT_PAGE_SIZE;
 
   while (hasMore) {
     const response = await fetchVideos({ ...filters, page, size });
@@ -35,8 +35,10 @@ export const fetchVideoDetail = async (id) => {
   return normalizeVideo(response.data);
 };
 
-export const fetchVideosByWeek = async (weekId) => {
-  const response = await apiClient.get(`/videos/week/${weekId}`);
+export const fetchVideosByWeek = async (weekId, page = 0, size = DEFAULT_PAGE_SIZE) => {
+  const response = await apiClient.get(`/videos/week/${weekId}`, {
+    params: { page, size },
+  });
   return normalizeVideoListResponse(response);
 };
 
@@ -45,7 +47,7 @@ export const fetchCategories = async () => {
   return Array.isArray(response.data) ? response.data : [];
 };
 
-export const fetchWeeks = async (page = 0, size = 10) => {
+export const fetchWeeks = async (page = 0, size = DEFAULT_PAGE_SIZE) => {
   const response = await apiClient.get('/videos/weeks', {
     params: { page, size },
   });
@@ -62,7 +64,7 @@ export const fetchWeeks = async (page = 0, size = 10) => {
 export const fetchAllWeeks = async () => {
   const allWeeks = [];
   let page = 0;
-  const size = 100;
+  const size = DEFAULT_PAGE_SIZE;
   let hasMore = true;
 
   while (hasMore) {

@@ -57,7 +57,7 @@ describe('videoMappers', () => {
       watched: true,
       notInterested: undefined,
       page: 1,
-      size: 10,
+      size: 50,
     });
   });
 

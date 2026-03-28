@@ -2,21 +2,24 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import VideoCard from '@/components/VideoCard';
 import EmptyState from '@/components/states/EmptyState';
 import ErrorState from '@/components/states/ErrorState';
 import LoadingState from '@/components/states/LoadingState';
-import { fetchAllVideos, updateVideoStatus } from '@/features/videos/videoApi';
+import { fetchVideos, updateVideoStatus } from '@/features/videos/videoApi';
+import { DEFAULT_PAGE_SIZE } from '@/features/videos/videoMappers';
 
 const CategoryPage = () => {
   const { categoryName } = useParams();
   const decodedCategoryName = decodeURIComponent(categoryName || '');
+  const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
+  const page = Math.max(0, Number(searchParams.get('page') ?? 0) || 0);
 
   const videosQuery = useQuery({
-    queryKey: ['videos-by-category', decodedCategoryName],
-    queryFn: () => fetchAllVideos({ category: decodedCategoryName }),
+    queryKey: ['videos-by-category', decodedCategoryName, page],
+    queryFn: () => fetchVideos({ category: decodedCategoryName, page, size: DEFAULT_PAGE_SIZE }),
     enabled: Boolean(decodedCategoryName),
   });
 
@@ -40,7 +43,15 @@ const CategoryPage = () => {
     return <ErrorState message={videosQuery.error.message} onRetry={() => videosQuery.refetch()} />;
   }
 
-  const videos = videosQuery.data;
+  const videos = videosQuery.data.data;
+  const total = videosQuery.data.total;
+  const totalPages = Math.max(1, Math.ceil(total / DEFAULT_PAGE_SIZE));
+
+  const handlePageChange = (nextPage) => {
+    const nextSearchParams = new URLSearchParams(searchParams);
+    nextSearchParams.set('page', String(nextPage));
+    setSearchParams(nextSearchParams);
+  };
 
   return (
     <motion.div
@@ -70,7 +81,7 @@ const CategoryPage = () => {
         </div>
         <div className="soft-ring rounded-[24px] bg-white/75 px-5 py-4 backdrop-blur">
           <div className="text-sm text-slate-500">分类视频数</div>
-          <div className="mt-1 text-3xl font-black text-slate-900">{videos.length}</div>
+          <div className="mt-1 text-3xl font-black text-slate-900">{total}</div>
         </div>
       </motion.div>
 
@@ -83,28 +94,52 @@ const CategoryPage = () => {
         {videos.length === 0 ? (
           <EmptyState title="该分类下暂无视频" description="当前分类没有匹配到任何视频数据。" />
         ) : (
-          <motion.div
-            className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-            initial="hidden"
-            animate="show"
-            variants={{
-              hidden: {},
-              show: {
-                transition: {
-                  staggerChildren: 0.06,
+          <>
+            <motion.div
+              className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+              initial="hidden"
+              animate="show"
+              variants={{
+                hidden: {},
+                show: {
+                  transition: {
+                    staggerChildren: 0.06,
+                  },
                 },
-              },
-            }}
-          >
-            {videos.map((video, index) => (
-              <VideoCard
-                key={video.id}
-                video={video}
-                onStatusUpdate={(videoId, status) => markMutation.mutate({ videoId, status })}
-                index={index}
-              />
-            ))}
-          </motion.div>
+              }}
+            >
+              {videos.map((video, index) => (
+                <VideoCard
+                  key={video.id}
+                  video={video}
+                  onStatusUpdate={(videoId, status) => markMutation.mutate({ videoId, status })}
+                  index={index}
+                />
+              ))}
+            </motion.div>
+
+            <div className="mt-6 flex items-center justify-center space-x-2">
+              <button
+                type="button"
+                onClick={() => handlePageChange(page - 1)}
+                disabled={page === 0}
+                className="interactive-lift rounded-full bg-slate-900 px-5 py-2 text-white disabled:cursor-not-allowed disabled:bg-slate-300"
+              >
+                上一页
+              </button>
+              <span className="rounded-full bg-white/80 px-4 py-2 text-sm text-slate-600 shadow-sm">
+                第 {page + 1} / {totalPages} 页
+              </span>
+              <button
+                type="button"
+                onClick={() => handlePageChange(page + 1)}
+                disabled={page + 1 >= totalPages}
+                className="interactive-lift rounded-full bg-slate-900 px-5 py-2 text-white disabled:cursor-not-allowed disabled:bg-slate-300"
+              >
+                下一页
+              </button>
+            </div>
+          </>
         )}
       </motion.div>
     </motion.div>

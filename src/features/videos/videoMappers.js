@@ -1,4 +1,4 @@
-export const DEFAULT_PAGE_SIZE = 10;
+export const DEFAULT_PAGE_SIZE = 50;
 
 export const normalizeVideo = (video = {}) => ({
   id: video.id ?? '',
