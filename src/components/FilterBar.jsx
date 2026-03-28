@@ -1,6 +1,6 @@
 import { Filter } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { categoryGroups, topLevelCategories } from '@/features/videos/categoryTaxonomy';
+import { topLevelCategories } from '@/features/videos/categoryTaxonomy';
 
 const dedupeByValue = (items) => {
   const seen = new Set();
@@ -88,16 +88,6 @@ const FilterBar = ({ filters, onFilterChange, weeks, disabled = false }) => {
               </option>
             ))}
           </select>
-          <div className="mt-3 rounded-2xl bg-slate-50/80 p-3 text-xs text-slate-500">
-            <div className="font-medium text-slate-600">当前按大类筛选</div>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {categoryGroups.map((group) => (
-                <span key={group.label} className="rounded-full bg-white px-2.5 py-1 text-slate-500 shadow-sm">
-                  {group.label}
-                </span>
-              ))}
-            </div>
-          </div>
         </div>
 
         <div>
