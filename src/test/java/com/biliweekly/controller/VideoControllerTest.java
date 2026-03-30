@@ -38,13 +38,13 @@ class VideoControllerTest {
         dto.thumbnail = "cover.jpg";
         dto.watched = true;
 
-        when(videoService.listVideos(eq("知识"), eq(3), eq(true), eq(false), eq(0), eq(10)))
+        when(videoService.listVideos(eq("知识"), eq(3), eq(false), eq(false), eq(0), eq(10)))
                 .thenReturn(new ApiResponse<>(List.of(dto), 1));
 
         mockMvc.perform(get("/api/videos")
                         .param("category", "知识")
                         .param("weekId", "3")
-                        .param("watched", "true")
+                        .param("watched", "false")
                         .param("notInterested", "false")
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -53,7 +53,7 @@ class VideoControllerTest {
                 .andExpect(jsonPath("$.data[0].thumbnail").value("cover.jpg"))
                 .andExpect(jsonPath("$.data[0].watched").value(true));
 
-        verify(videoService).listVideos("知识", 3, true, false, 0, 10);
+        verify(videoService).listVideos("知识", 3, false, false, 0, 10);
     }
 
     @Test
