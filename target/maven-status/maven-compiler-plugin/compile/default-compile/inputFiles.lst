@@ -15,6 +15,7 @@
 /Users/macbookair/Downloads/front/2/backend/src/main/java/com/biliweekly/repository/UserFavoriteRepository.java
 /Users/macbookair/Downloads/front/2/backend/src/main/java/com/biliweekly/entity/VideoCategory.java
 /Users/macbookair/Downloads/front/2/backend/src/main/java/com/biliweekly/entity/UserFavorite.java
+/Users/macbookair/Downloads/front/2/backend/src/main/java/com/biliweekly/controller/ImageProxyController.java
 /Users/macbookair/Downloads/front/2/backend/src/main/java/com/biliweekly/repository/UserMarkRepository.java
 /Users/macbookair/Downloads/front/2/backend/src/main/java/com/biliweekly/dto/WeekOptionDTO.java
 /Users/macbookair/Downloads/front/2/backend/src/main/java/com/biliweekly/repository/WeeklyRepository.java
