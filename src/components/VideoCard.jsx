@@ -78,7 +78,7 @@ const VideoCard = ({ video, onStatusUpdate, index = 0 }) => {
         ) : null}
       </div>
 
-      <div className="p-4">
+      <div className="p-4 sm:p-5">
         <div className="mb-2 flex items-start justify-between gap-3">
           <h3 className="line-clamp-2 text-base font-semibold leading-6 text-slate-800 transition-colors duration-200 group-hover:text-blue-700">
             {video.title}
@@ -94,7 +94,7 @@ const VideoCard = ({ video, onStatusUpdate, index = 0 }) => {
           ) : null}
         </div>
 
-        <div className="mb-3 flex flex-wrap gap-1">
+        <div className="mb-3 flex flex-wrap gap-1.5">
           {video.tags.map((tag) => (
             <span key={tag} className="pill-pop rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-600">
               {tag}
@@ -102,9 +102,9 @@ const VideoCard = ({ video, onStatusUpdate, index = 0 }) => {
           ))}
         </div>
 
-        <div className="mb-3 flex items-center justify-between text-sm text-slate-500">
-          <span>UP 主：{video.upMaster}</span>
-          <div className="flex items-center space-x-3">
+        <div className="mb-3 flex flex-col gap-2 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+          <span className="truncate">UP 主：{video.upMaster}</span>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <div className="flex items-center">
               <Eye className="mr-1 h-4 w-4" />
               {video.views.toLocaleString()}
@@ -128,7 +128,7 @@ const VideoCard = ({ video, onStatusUpdate, index = 0 }) => {
           </div>
         ) : null}
 
-        <div className="flex space-x-2">
+        <div className="flex flex-col gap-2 sm:flex-row">
           <button
             type="button"
             onClick={(event) => {

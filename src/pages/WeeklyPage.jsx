@@ -54,7 +54,7 @@ const WeeklyPage = () => {
 
   return (
     <motion.div
-      className="space-y-6 px-4 py-6 md:px-6"
+      className="mx-auto space-y-6 px-4 py-5 sm:px-6 sm:py-6"
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
@@ -78,7 +78,7 @@ const WeeklyPage = () => {
             <p className="mt-2 text-slate-600">周页只负责浏览这一期聚合内容。</p>
           </div>
         </div>
-        <div className="soft-ring rounded-[24px] bg-white/75 px-5 py-4 backdrop-blur">
+        <div className="soft-ring w-full rounded-[24px] bg-white/75 px-5 py-4 backdrop-blur md:w-auto">
           <div className="text-sm text-slate-500">本期视频数</div>
           <div className="mt-1 text-3xl font-black text-slate-900">{total}</div>
         </div>
@@ -117,7 +117,7 @@ const WeeklyPage = () => {
               ))}
             </motion.div>
 
-            <div className="mt-6 flex items-center justify-center space-x-2">
+            <div className="mt-6 flex flex-col items-stretch justify-center gap-2 sm:flex-row sm:items-center">
               <button
                 type="button"
                 onClick={() => handlePageChange(page - 1)}
@@ -126,7 +126,7 @@ const WeeklyPage = () => {
               >
                 上一页
               </button>
-              <span className="rounded-full bg-white/80 px-4 py-2 text-sm text-slate-600 shadow-sm">
+              <span className="self-center rounded-full bg-white/80 px-4 py-2 text-sm text-slate-600 shadow-sm">
                 第 {page + 1} / {totalPages} 页
               </span>
               <button

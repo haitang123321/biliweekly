@@ -26,7 +26,7 @@ const StatisticsPage = () => {
 
   if (videos.length === 0) {
     return (
-      <div className="space-y-6 px-4 py-6 md:px-6">
+      <div className="mx-auto space-y-6 px-4 py-5 sm:px-6 sm:py-6">
         <Link
           to="/"
           className="inline-flex items-center rounded-full bg-white/80 px-4 py-2 text-sm font-medium text-blue-700 shadow-sm transition-colors hover:text-blue-900"
@@ -86,7 +86,7 @@ const StatisticsPage = () => {
 
   return (
     <motion.div
-      className="space-y-6 px-4 py-6 md:px-6"
+      className="mx-auto space-y-6 px-4 py-5 sm:px-6 sm:py-6"
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
@@ -110,7 +110,7 @@ const StatisticsPage = () => {
             <p className="mt-2 text-slate-600">统计页按需懒加载，只在访问时拉取图表依赖。</p>
           </div>
         </div>
-        <div className="soft-ring rounded-[24px] bg-white/75 px-5 py-4 backdrop-blur">
+        <div className="soft-ring w-full rounded-[24px] bg-white/75 px-5 py-4 backdrop-blur md:w-auto">
           <div className="text-sm text-slate-500">已纳入分析</div>
           <div className="mt-1 text-3xl font-black text-slate-900">{totalVideos}</div>
         </div>
@@ -139,7 +139,7 @@ const StatisticsPage = () => {
             }}
           >
             <h3 className="mb-2 text-base font-semibold text-slate-700">{card.title}</h3>
-            <p className={`text-4xl font-black ${card.tone}`}>{card.value}</p>
+            <p className={`text-3xl font-black sm:text-4xl ${card.tone}`}>{card.value}</p>
           </motion.div>
         ))}
       </motion.div>
@@ -150,59 +150,67 @@ const StatisticsPage = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.12, duration: 0.38 }}
       >
-        <div className="glass-panel rounded-[28px] p-6">
+        <div className="glass-panel rounded-[28px] p-5 sm:p-6">
           <h3 className="mb-4 text-lg font-semibold text-slate-800">分类占比</h3>
-          <ResponsiveContainer width="100%" height={300}>
-            <PieChart>
-              <Pie
-                data={categoryData}
-                cx="50%"
-                cy="50%"
-                labelLine={false}
-                label={({ name, percentage }) => `${name} ${percentage}%`}
-                outerRadius={80}
-                fill="#8884d8"
-                dataKey="value"
+          <div className="h-[240px] sm:h-[300px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie data={categoryData} cx="50%" cy="50%" labelLine={false} outerRadius="72%" fill="#8884d8" dataKey="value">
+                  {categoryData.map((entry, index) => (
+                    <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {categoryData.map((item, index) => (
+              <span
+                key={item.name}
+                className="rounded-full px-3 py-1 text-xs font-medium text-slate-700"
+                style={{ backgroundColor: `${COLORS[index % COLORS.length]}20` }}
               >
-                {categoryData.map((entry, index) => (
-                  <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
-                ))}
-              </Pie>
-              <Tooltip />
-            </PieChart>
-          </ResponsiveContainer>
+                {item.name} {item.percentage}%
+              </span>
+            ))}
+          </div>
         </div>
 
-        <div className="glass-panel rounded-[28px] p-6">
+        <div className="glass-panel rounded-[28px] p-5 sm:p-6">
           <h3 className="mb-4 text-lg font-semibold text-slate-800">每周视频数量</h3>
-          <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={weekData}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="week" />
-              <YAxis />
-              <Tooltip />
-              <Bar dataKey="count" fill="#8884d8" />
-            </BarChart>
-          </ResponsiveContainer>
+          <div className="h-[240px] sm:h-[300px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={weekData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="week" tick={{ fontSize: 12 }} tickMargin={8} />
+                <YAxis tick={{ fontSize: 12 }} width={32} />
+                <Tooltip />
+                <Bar dataKey="count" fill="#8884d8" radius={[10, 10, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </div>
       </motion.div>
 
       <motion.div
-        className="glass-panel rounded-[28px] p-6"
+        className="glass-panel rounded-[28px] p-5 sm:p-6"
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.18, duration: 0.38 }}
       >
         <h3 className="mb-4 text-lg font-semibold text-slate-800">最常见 UP 主</h3>
-        <ResponsiveContainer width="100%" height={300}>
-          <BarChart data={upMasterData} layout="horizontal">
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis type="number" />
-            <YAxis dataKey="name" type="category" width={100} />
-            <Tooltip />
-            <Bar dataKey="value" fill="#82ca9d" />
-          </BarChart>
-        </ResponsiveContainer>
+        <div className="h-[260px] sm:h-[300px]">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={upMasterData} layout="horizontal">
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis type="number" tick={{ fontSize: 12 }} />
+              <YAxis dataKey="name" type="category" width={72} tick={{ fontSize: 12 }} />
+              <Tooltip />
+              <Bar dataKey="value" fill="#82ca9d" radius={[0, 10, 10, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
       </motion.div>
     </motion.div>
   );

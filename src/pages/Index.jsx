@@ -104,7 +104,7 @@ const Index = () => {
 
   return (
     <motion.div
-      className="space-y-6 px-4 py-6 md:px-6"
+      className="mx-auto space-y-6 px-4 py-5 sm:px-6 sm:py-6"
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
@@ -115,11 +115,11 @@ const Index = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.08, duration: 0.4 }}
       >
-        <div className="inline-flex items-center gap-2 rounded-full border border-blue-200/70 bg-white/70 px-4 py-1 text-sm font-medium text-blue-700 shadow-sm backdrop-blur">
+        <div className="inline-flex items-center gap-2 rounded-full border border-blue-200/70 bg-white/70 px-4 py-1 text-xs font-medium text-blue-700 shadow-sm backdrop-blur sm:text-sm">
           本周趋势速览
         </div>
-        <h1 className="mt-4 text-4xl font-black tracking-tight text-slate-900 md:text-5xl">视频管理系统</h1>
-        <p className="mx-auto mt-3 max-w-2xl text-base text-slate-600 md:text-lg">
+        <h1 className="mt-4 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl md:text-5xl">视频管理系统</h1>
+        <p className="mx-auto mt-3 max-w-2xl text-sm text-slate-600 sm:text-base md:text-lg">
           首页只负责筛选列表，分类页和周页负责浏览聚合内容。
         </p>
       </motion.div>
@@ -140,9 +140,9 @@ const Index = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.14, duration: 0.42 }}
       >
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-slate-800">所有视频 (共 {total} 条)</h2>
-          <span className="rounded-full bg-white/80 px-4 py-2 text-sm text-slate-600 shadow-sm">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-lg font-semibold text-slate-800 sm:text-xl">所有视频 (共 {total} 条)</h2>
+          <span className="w-fit rounded-full bg-white/80 px-4 py-2 text-sm text-slate-600 shadow-sm">
             第 {filters.page + 1} / {totalPages} 页
           </span>
         </div>
@@ -174,7 +174,7 @@ const Index = () => {
               ))}
             </motion.div>
 
-            <div className="mt-6 flex items-center justify-center space-x-2">
+            <div className="mt-6 flex flex-col items-stretch justify-center gap-2 sm:flex-row sm:items-center">
               <button
                 type="button"
                 onClick={() => handlePageChange(filters.page - 1)}

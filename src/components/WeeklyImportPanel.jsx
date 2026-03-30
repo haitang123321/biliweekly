@@ -32,12 +32,12 @@ const WeeklyImportPanel = ({ onImport, isImporting = false }) => {
             <Database className="h-4 w-4" />
             一期导入
           </div>
-          <h2 className="mt-3 text-2xl font-black tracking-tight text-slate-900">粘贴接口 JSON 后批量入库</h2>
+          <h2 className="mt-3 text-xl font-black tracking-tight text-slate-900 sm:text-2xl">粘贴接口 JSON 后批量入库</h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
             导入由后端处理。按 `week.number` 写入期信息，按 `bvid` 去重视频；若视频已存在，只更新基础字段，不覆盖你已有的观看状态和备注。
           </p>
         </div>
-        <div className="rounded-3xl bg-slate-50/80 p-4 text-sm text-slate-600 shadow-sm">
+        <div className="rounded-3xl bg-slate-50/80 p-4 text-sm text-slate-600 shadow-sm lg:max-w-sm">
           <div className="font-semibold text-slate-800">更新规则</div>
           <div className="mt-2">1. 按 `config.number` 识别期数。</div>
           <div className="mt-1">2. 按 `bvid` 去重，新增缺失视频。</div>
@@ -58,7 +58,7 @@ const WeeklyImportPanel = ({ onImport, isImporting = false }) => {
             setPreview(null);
           }}
           placeholder="把整段接口 JSON 粘贴到这里"
-          className="min-h-[220px] rounded-3xl border-white/70 bg-white/90 px-4 py-4 font-mono text-xs leading-6 text-slate-700 shadow-sm"
+          className="min-h-[220px] rounded-3xl border-white/70 bg-white/90 px-4 py-4 font-mono text-[11px] leading-6 text-slate-700 shadow-sm sm:text-xs"
           disabled={isImporting}
         />
       </div>

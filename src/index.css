@@ -111,6 +111,13 @@
     box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
   }
 
+  @media (hover: none) {
+    .interactive-lift:hover {
+      transform: none;
+      box-shadow: inherit;
+    }
+  }
+
   .pill-pop {
     transition:
       transform 180ms ease,

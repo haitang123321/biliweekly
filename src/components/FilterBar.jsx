@@ -38,17 +38,17 @@ const FilterBar = ({ filters, onFilterChange, weeks, categories = [], disabled =
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.1, duration: 0.4 }}
     >
-      <div className="mb-4 flex items-center">
-        <div className="soft-ring flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-600 text-white">
+      <div className="mb-4 flex items-start gap-3 sm:items-center">
+        <div className="soft-ring flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white">
           <Filter className="h-5 w-5" />
         </div>
-        <div className="ml-3">
+        <div className="min-w-0">
           <h3 className="text-lg font-semibold text-slate-800">筛选条件</h3>
           <p className="text-sm text-slate-500">使用 URL 查询参数保持筛选状态可分享、可回退</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div>
           <label htmlFor="week-filter" className="mb-2 block text-sm font-medium text-slate-700">
             期数
