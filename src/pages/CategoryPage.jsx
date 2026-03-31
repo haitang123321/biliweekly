@@ -56,54 +56,54 @@ const CategoryPage = () => {
   return (
     <motion.div
       className="mx-auto space-y-6 px-4 py-5 sm:px-6 sm:py-6"
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.24 }}
     >
       <motion.div
-        className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
-        initial={{ opacity: 0, y: 12 }}
+        className="flex flex-col gap-4 rounded-[24px] border border-[#e5e5e5] bg-white px-5 py-5 md:flex-row md:items-center md:justify-between"
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.06, duration: 0.36 }}
+        transition={{ delay: 0.04, duration: 0.22 }}
       >
         <div className="space-y-3">
           <Link
             to={`/?category=${encodeURIComponent(decodedCategoryName)}`}
-            className="inline-flex items-center rounded-full bg-white/80 px-4 py-2 text-sm font-medium text-blue-700 shadow-sm transition-colors hover:text-blue-900"
+            className="inline-flex items-center rounded-full bg-[#f2f2f2] px-4 py-2 text-sm font-medium text-[#0f0f0f] transition-colors hover:bg-[#e5e5e5]"
           >
             <ArrowLeft className="mr-1 h-4 w-4" />
             返回首页筛选
           </Link>
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-900 md:text-4xl">{decodedCategoryName} 分类</h1>
-            <p className="mt-2 text-slate-600">分类页只负责聚合展示这个分类下的全部视频。</p>
+            <h1 className="text-3xl font-bold tracking-tight text-[#0f0f0f] md:text-4xl">{decodedCategoryName} 分类</h1>
+            <p className="mt-2 text-[#606060]">分类页改成同一套推荐流视觉，浏览和筛选更统一。</p>
           </div>
         </div>
-        <div className="soft-ring w-full rounded-[24px] bg-white/75 px-5 py-4 backdrop-blur md:w-auto">
-          <div className="text-sm text-slate-500">分类视频数</div>
-          <div className="mt-1 text-3xl font-black text-slate-900">{total}</div>
+        <div className="w-full rounded-2xl bg-[#f8f8f8] px-5 py-4 md:w-auto">
+          <div className="text-sm text-[#606060]">分类视频数</div>
+          <div className="mt-1 text-3xl font-bold text-[#0f0f0f]">{total}</div>
         </div>
       </motion.div>
 
       <motion.div
-        className="glass-panel rounded-[28px] p-5 md:p-6"
-        initial={{ opacity: 0, y: 18 }}
+        className="rounded-[24px] border border-[#e5e5e5] bg-white p-4 md:p-5"
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.12, duration: 0.38 }}
+        transition={{ delay: 0.08, duration: 0.24 }}
       >
         {videos.length === 0 ? (
           <EmptyState title="该分类下暂无视频" description="当前分类没有匹配到任何视频数据。" />
         ) : (
           <>
             <motion.div
-              className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+              className="grid grid-cols-1 gap-x-6 gap-y-8 md:grid-cols-2 xl:grid-cols-3"
               initial="hidden"
               animate="show"
               variants={{
                 hidden: {},
                 show: {
                   transition: {
-                    staggerChildren: 0.06,
+                    staggerChildren: 0.04,
                   },
                 },
               }}
@@ -118,23 +118,23 @@ const CategoryPage = () => {
               ))}
             </motion.div>
 
-            <div className="mt-6 flex flex-col items-stretch justify-center gap-2 sm:flex-row sm:items-center">
+            <div className="mt-8 flex flex-col items-stretch justify-center gap-2 border-t border-[#f0f0f0] pt-5 sm:flex-row sm:items-center">
               <button
                 type="button"
                 onClick={() => handlePageChange(page - 1)}
                 disabled={page === 0}
-                className="interactive-lift rounded-full bg-slate-900 px-5 py-2 text-white disabled:cursor-not-allowed disabled:bg-slate-300"
+                className="rounded-full bg-[#0f0f0f] px-5 py-2 text-white transition hover:bg-black disabled:cursor-not-allowed disabled:bg-[#d3d3d3]"
               >
                 上一页
               </button>
-              <span className="self-center rounded-full bg-white/80 px-4 py-2 text-sm text-slate-600 shadow-sm">
+              <span className="self-center rounded-full bg-[#f2f2f2] px-4 py-2 text-sm text-[#0f0f0f]">
                 第 {page + 1} / {totalPages} 页
               </span>
               <button
                 type="button"
                 onClick={() => handlePageChange(page + 1)}
                 disabled={page + 1 >= totalPages}
-                className="interactive-lift rounded-full bg-slate-900 px-5 py-2 text-white disabled:cursor-not-allowed disabled:bg-slate-300"
+                className="rounded-full bg-[#0f0f0f] px-5 py-2 text-white transition hover:bg-black disabled:cursor-not-allowed disabled:bg-[#d3d3d3]"
               >
                 下一页
               </button>

@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { BarChart3, Calendar, ChevronRight, Home, Menu, Shapes } from 'lucide-react';
+import { BarChart3, Calendar, ChevronRight, Home, Menu, PlaySquare, Shapes } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 
 const Navigation = () => {
@@ -37,16 +37,27 @@ const Navigation = () => {
   const currentContext = getCurrentContext();
 
   return (
-    <nav className="sticky top-0 z-40 border-b border-white/60 bg-white/75 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
-        <div className="min-w-0">
-          <Link to="/" className="block">
-            <div className="text-base font-black tracking-tight text-slate-900 sm:text-lg">视频管理系统</div>
-            <div className="hidden text-xs text-slate-500 sm:block">桌面和手机统一入口</div>
+    <nav className="sticky top-0 z-40 border-b border-[#e5e5e5] bg-white">
+      <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-3">
+          <Link to="/" className="flex items-center gap-2">
+            <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#ff0000] text-white">
+              <PlaySquare className="h-4 w-4 fill-current" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-base font-bold tracking-tight text-[#0f0f0f] sm:text-lg">VideoTube</div>
+            </div>
           </Link>
         </div>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden flex-1 justify-center px-6 lg:flex">
+          <div className="flex w-full max-w-xl items-center rounded-full border border-[#d3d3d3] bg-white shadow-sm">
+            <div className="min-w-0 flex-1 px-4 text-sm text-[#606060]">搜索视频、分类、期数</div>
+            <div className="border-l border-[#e5e5e5] bg-[#f8f8f8] px-5 py-2 text-sm text-[#0f0f0f]">搜索</div>
+          </div>
+        </div>
+
+        <div className="hidden items-center gap-2 md:flex">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
@@ -57,8 +68,8 @@ const Navigation = () => {
                 to={item.path}
                 className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                   isActive
-                    ? 'bg-slate-900 text-white'
-                    : 'bg-white/80 text-slate-600 shadow-sm hover:bg-slate-100 hover:text-slate-900'
+                    ? 'yt-chip-active'
+                    : 'yt-chip'
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -70,7 +81,7 @@ const Navigation = () => {
           {currentContext ? (
             <Link
               to={currentContext.path}
-              className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700"
+              className="inline-flex items-center gap-2 rounded-full border border-[#e5e5e5] bg-[#f8f8f8] px-4 py-2 text-sm font-medium text-[#0f0f0f]"
             >
               <currentContext.icon className="h-4 w-4" />
               <span>{currentContext.helper}</span>
@@ -84,17 +95,17 @@ const Navigation = () => {
           <SheetTrigger asChild>
             <button
               type="button"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-900 text-white md:hidden"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#f2f2f2] text-[#0f0f0f] md:hidden"
               aria-label="打开导航菜单"
             >
               <Menu className="h-5 w-5" />
             </button>
           </SheetTrigger>
 
-          <SheetContent side="right" className="w-[85vw] max-w-sm border-l border-slate-200 bg-white/95 px-5">
+          <SheetContent side="right" className="w-[85vw] max-w-sm border-l border-[#e5e5e5] bg-white px-5">
             <SheetHeader className="mt-6 text-left">
               <SheetTitle>页面导航</SheetTitle>
-              <SheetDescription>手机端使用抽屉菜单切换首页、统计页和当前上下文页面。</SheetDescription>
+              <SheetDescription>切换首页、统计页和当前上下文页面。</SheetDescription>
             </SheetHeader>
 
             <div className="mt-8 space-y-3">
@@ -108,8 +119,8 @@ const Navigation = () => {
                     to={item.path}
                     className={`flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-medium transition-colors ${
                       isActive
-                        ? 'bg-slate-900 text-white'
-                        : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+                        ? 'bg-[#0f0f0f] text-white'
+                        : 'bg-[#f8f8f8] text-[#0f0f0f] hover:bg-[#ececec]'
                     }`}
                   >
                     <span className="flex items-center gap-3">
@@ -124,13 +135,13 @@ const Navigation = () => {
               {currentContext ? (
                 <Link
                   to={currentContext.path}
-                  className="flex items-center justify-between rounded-2xl bg-blue-50 px-4 py-3 text-sm font-medium text-blue-700"
+                  className="flex items-center justify-between rounded-2xl border border-[#e5e5e5] bg-[#f8f8f8] px-4 py-3 text-sm font-medium text-[#0f0f0f]"
                 >
                   <span className="flex items-center gap-3">
                     <currentContext.icon className="h-4 w-4" />
                     {currentContext.label}
                   </span>
-                  <span className="text-xs text-blue-500">{currentContext.helper}</span>
+                  <span className="text-xs text-[#606060]">{currentContext.helper}</span>
                 </Link>
               ) : null}
             </div>

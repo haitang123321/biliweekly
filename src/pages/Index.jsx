@@ -105,23 +105,40 @@ const Index = () => {
   return (
     <motion.div
       className="mx-auto space-y-6 px-4 py-5 sm:px-6 sm:py-6"
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.28 }}
     >
       <motion.div
-        className="text-center"
-        initial={{ opacity: 0, y: 12 }}
+        className="rounded-[24px] border border-[#e5e5e5] bg-white px-5 py-5"
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.08, duration: 0.4 }}
+        transition={{ delay: 0.04, duration: 0.22 }}
       >
-        <div className="inline-flex items-center gap-2 rounded-full border border-blue-200/70 bg-white/70 px-4 py-1 text-xs font-medium text-blue-700 shadow-sm backdrop-blur sm:text-sm">
-          本周趋势速览
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <div className="inline-flex items-center rounded-full bg-[#ff0000] px-3 py-1 text-xs font-semibold text-white">
+              推荐流
+            </div>
+            <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#0f0f0f] sm:text-4xl">首页推荐</h1>
+            <p className="mt-2 max-w-2xl text-sm text-[#606060] sm:text-base">
+              改成更接近 YouTube 的内容流布局，重点是刷卡效率、信息密度和视频优先级。
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:w-auto">
+            <div className="rounded-2xl bg-[#f8f8f8] px-4 py-3">
+              <div className="text-xs text-[#606060]">当前结果</div>
+              <div className="mt-1 text-2xl font-bold text-[#0f0f0f]">{total}</div>
+            </div>
+            <div className="rounded-2xl bg-[#f8f8f8] px-4 py-3">
+              <div className="text-xs text-[#606060]">当前分页</div>
+              <div className="mt-1 text-2xl font-bold text-[#0f0f0f]">
+                {filters.page + 1}/{totalPages}
+              </div>
+            </div>
+          </div>
         </div>
-        <h1 className="mt-4 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl md:text-5xl">视频管理系统</h1>
-        <p className="mx-auto mt-3 max-w-2xl text-sm text-slate-600 sm:text-base md:text-lg">
-          首页只负责筛选列表，分类页和周页负责浏览聚合内容。
-        </p>
       </motion.div>
 
       <WeeklyImportPanel onImport={(rawText) => importMutation.mutate(rawText)} isImporting={importMutation.isPending} />
@@ -135,15 +152,18 @@ const Index = () => {
       />
 
       <motion.div
-        className="glass-panel rounded-[28px] p-5 md:p-6"
-        initial={{ opacity: 0, y: 18 }}
+        className="rounded-[24px] border border-[#e5e5e5] bg-white p-4 md:p-5"
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.14, duration: 0.42 }}
+        transition={{ delay: 0.1, duration: 0.24 }}
       >
-        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-lg font-semibold text-slate-800 sm:text-xl">所有视频 (共 {total} 条)</h2>
-          <span className="w-fit rounded-full bg-white/80 px-4 py-2 text-sm text-slate-600 shadow-sm">
-            第 {filters.page + 1} / {totalPages} 页
+        <div className="mb-5 flex flex-col gap-3 border-b border-[#f0f0f0] pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-lg font-semibold text-[#0f0f0f] sm:text-xl">为你整理的视频</h2>
+            <p className="mt-1 text-sm text-[#606060]">按缩略图优先展示，状态操作保留在列表内。</p>
+          </div>
+          <span className="w-fit rounded-full bg-[#f2f2f2] px-4 py-2 text-sm text-[#0f0f0f]">
+            共 {total} 条
           </span>
         </div>
 
@@ -152,14 +172,14 @@ const Index = () => {
         ) : (
           <>
             <motion.div
-              className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+              className="grid grid-cols-1 gap-x-6 gap-y-8 md:grid-cols-2 xl:grid-cols-3"
               initial="hidden"
               animate="show"
               variants={{
                 hidden: {},
                 show: {
                   transition: {
-                    staggerChildren: 0.06,
+                    staggerChildren: 0.04,
                   },
                 },
               }}
@@ -174,12 +194,12 @@ const Index = () => {
               ))}
             </motion.div>
 
-            <div className="mt-6 flex flex-col items-stretch justify-center gap-2 sm:flex-row sm:items-center">
+            <div className="mt-8 flex flex-col items-stretch justify-center gap-2 border-t border-[#f0f0f0] pt-5 sm:flex-row sm:items-center">
               <button
                 type="button"
                 onClick={() => handlePageChange(filters.page - 1)}
                 disabled={filters.page === 0}
-                className="interactive-lift rounded-full bg-slate-900 px-5 py-2 text-white disabled:cursor-not-allowed disabled:bg-slate-300"
+                className="rounded-full bg-[#0f0f0f] px-5 py-2 text-white transition hover:bg-black disabled:cursor-not-allowed disabled:bg-[#d3d3d3]"
               >
                 上一页
               </button>
@@ -187,7 +207,7 @@ const Index = () => {
                 type="button"
                 onClick={() => handlePageChange(filters.page + 1)}
                 disabled={filters.page >= totalPages - 1}
-                className="interactive-lift rounded-full bg-slate-900 px-5 py-2 text-white disabled:cursor-not-allowed disabled:bg-slate-300"
+                className="rounded-full bg-[#0f0f0f] px-5 py-2 text-white transition hover:bg-black disabled:cursor-not-allowed disabled:bg-[#d3d3d3]"
               >
                 下一页
               </button>
