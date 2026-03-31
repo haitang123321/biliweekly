@@ -180,7 +180,7 @@ const Index = () => {
         ) : (
           <>
             <motion.div
-              className="grid grid-cols-1 gap-x-6 gap-y-8 md:grid-cols-2 xl:grid-cols-3"
+              className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] gap-4 xl:gap-5"
               initial="hidden"
               animate="show"
               variants={{
