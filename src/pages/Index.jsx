@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { useSearchParams } from 'react-router-dom';
 import FilterBar from '@/components/FilterBar';
 import VideoCard from '@/components/VideoCard';
+import VideoCardDensityShowcase from '@/components/VideoCardDensityShowcase';
 import WeeklyImportPanel from '@/components/WeeklyImportPanel';
 import EmptyState from '@/components/states/EmptyState';
 import ErrorState from '@/components/states/ErrorState';
@@ -101,6 +102,7 @@ const Index = () => {
   const videos = videosQuery.data.data;
   const total = videosQuery.data.total;
   const totalPages = Math.max(1, Math.ceil(total / filters.size));
+  const showcaseVideo = videos[0];
 
   return (
     <motion.div
@@ -154,6 +156,8 @@ const Index = () => {
         categories={categoriesQuery.data}
         disabled={markMutation.isPending || importMutation.isPending}
       />
+
+      <VideoCardDensityShowcase video={showcaseVideo} />
 
       <motion.div
         className="rounded-[24px] border border-[#e5e5e5] bg-white p-4 md:p-5"
