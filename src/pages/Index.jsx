@@ -126,22 +126,26 @@ const Index = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:w-auto">
-            <div className="rounded-2xl bg-[#f8f8f8] px-4 py-3">
-              <div className="text-xs text-[#606060]">当前结果</div>
-              <div className="mt-1 text-2xl font-bold text-[#0f0f0f]">{total}</div>
-            </div>
-            <div className="rounded-2xl bg-[#f8f8f8] px-4 py-3">
-              <div className="text-xs text-[#606060]">当前分页</div>
-              <div className="mt-1 text-2xl font-bold text-[#0f0f0f]">
-                {filters.page + 1}/{totalPages}
+          <div className="flex flex-col gap-3 sm:w-auto">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-2xl bg-[#f8f8f8] px-4 py-3">
+                <div className="text-xs text-[#606060]">当前结果</div>
+                <div className="mt-1 text-2xl font-bold text-[#0f0f0f]">{total}</div>
               </div>
+              <div className="rounded-2xl bg-[#f8f8f8] px-4 py-3">
+                <div className="text-xs text-[#606060]">当前分页</div>
+                <div className="mt-1 text-2xl font-bold text-[#0f0f0f]">
+                  {filters.page + 1}/{totalPages}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-start lg:justify-end">
+              <WeeklyImportPanel onImport={(rawText) => importMutation.mutate(rawText)} isImporting={importMutation.isPending} />
             </div>
           </div>
         </div>
       </motion.div>
-
-      <WeeklyImportPanel onImport={(rawText) => importMutation.mutate(rawText)} isImporting={importMutation.isPending} />
 
       <FilterBar
         filters={filters}
