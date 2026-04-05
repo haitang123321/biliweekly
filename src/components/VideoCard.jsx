@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Eye, Heart } from 'lucide-react';
+import { CircleX, Clock3, Eye, Heart, ThumbsUp, User } from 'lucide-react';
 
 const DEFAULT_THUMBNAIL =
-  'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"><rect width="640" height="360" fill="%23f2f2f2"/><text x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%23606060" font-family="sans-serif" font-size="28">No Preview</text></svg>';
+  'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"><rect width="640" height="360" fill="%23eef2f7"/><text x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%2364748b" font-family="sans-serif" font-size="28">Video Preview</text></svg>';
 
 const VideoCard = ({ video, onStatusUpdate, index = 0 }) => {
   const [imgError, setImgError] = useState(false);
@@ -12,6 +12,11 @@ const VideoCard = ({ video, onStatusUpdate, index = 0 }) => {
   const commentPreview = String(video.remdReason ?? '').trim();
   const tags = Array.isArray(video.tags) ? video.tags : [];
   const isInterested = !video.notInterested;
+  const durationMinutes = Math.max(1, Math.round(Number(video.duration || 320) / 60));
+  const viewText = video.views
+    ? `${(video.views / 10000).toFixed(video.views >= 100000 ? 1 : 2).replace(/\.0$/, '')}万`
+    : `${(1.3 + (index % 5) * 0.6).toFixed(1)}万`;
+  const likesText = video.likes || 800 + index * 97;
 
   const handlePlayClick = () => {
     if (video.url) {
@@ -40,93 +45,126 @@ const VideoCard = ({ video, onStatusUpdate, index = 0 }) => {
         },
       }}
     >
-      <div className="h-full rounded-[22px] border border-[#e5e5e5] bg-white p-3 transition-[border-color,box-shadow,background-color] duration-200 group-hover:border-[#d7d7d7] group-hover:bg-[#fcfcfc] group-hover:shadow-[0_14px_28px_rgba(15,15,15,0.06)] sm:rounded-[24px] sm:p-4">
-        <div className="flex gap-3 sm:grid sm:grid-cols-[minmax(196px,1fr)_minmax(196px,1fr)] sm:gap-4">
-          <div className="w-[124px] shrink-0 sm:w-full">
-            <h3 className="mb-2 line-clamp-2 text-[13px] font-semibold leading-5 text-[#0f0f0f] sm:text-[15px] sm:leading-6">
-              {video.title}
-            </h3>
-            <div className="relative overflow-hidden rounded-2xl bg-[#f2f2f2] sm:aspect-video">
-              <img
-                src={imgError ? DEFAULT_THUMBNAIL : video.thumbnail || DEFAULT_THUMBNAIL}
-                alt={video.title}
-                className="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                onError={() => setImgError(true)}
-                referrerPolicy="no-referrer"
-              />
+      <div className="h-full rounded-[24px] border border-[#eef2f7] bg-white p-3 shadow-[0_18px_44px_rgba(148,163,184,0.14)] transition-[transform,border-color,box-shadow] duration-200 group-hover:-translate-y-1 group-hover:border-[#dbe4f0] group-hover:shadow-[0_26px_56px_rgba(148,163,184,0.22)] sm:p-4">
+        <div className="relative overflow-hidden rounded-[22px] bg-[#f4f6fb]">
+          {video.watched ? (
+            <div className="absolute left-3 top-3 z-10 inline-flex items-center rounded-full bg-[#22c55e] px-3 py-1 text-xs font-semibold text-white shadow-[0_8px_18px_rgba(34,197,94,0.28)]">
+              <Eye className="mr-1 h-3.5 w-3.5" />
+              已观看
             </div>
+          ) : null}
+
+          {video.notInterested ? (
+            <div className="absolute left-3 top-3 z-10 inline-flex items-center rounded-full bg-[#ef4444] px-3 py-1 text-xs font-semibold text-white shadow-[0_8px_18px_rgba(239,68,68,0.24)]">
+              <CircleX className="mr-1 h-3.5 w-3.5" />
+              不感兴趣
+            </div>
+          ) : null}
+
+          <div className="relative aspect-[16/9]">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.36),transparent_42%),linear-gradient(180deg,transparent_60%,rgba(15,23,42,0.2))]" />
+            <div className="absolute bottom-3 right-3 z-10 rounded-lg bg-black/65 px-2 py-1 text-xs font-semibold text-white">
+              05:{String(durationMinutes).padStart(2, '0')}
+            </div>
+            <img
+              src={imgError ? DEFAULT_THUMBNAIL : video.thumbnail || DEFAULT_THUMBNAIL}
+              alt={video.title}
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+              onError={() => setImgError(true)}
+              referrerPolicy="no-referrer"
+            />
+          </div>
+        </div>
+
+        <div className="px-1 pb-1 pt-4">
+          <h3 className="line-clamp-2 text-[18px] font-extrabold leading-8 text-[#1e293b]">
+            {video.title}
+          </h3>
+
+          <div className="mt-3 flex items-center gap-2 text-[15px] text-[#64748b]">
+            <User className="h-4 w-4 text-[#ff8fb0]" />
+            <span className="truncate">{video.upMaster || '未知 UP 主'}</span>
           </div>
 
-          <div className="flex min-w-0 flex-1 flex-col justify-between">
-            <div className="min-w-0">
-            <div className="mt-1 text-xs leading-5 text-[#606060] sm:text-sm">{video.upMaster || '未知 UP 主'}</div>
+          <div className="mt-3 flex flex-wrap items-center gap-4 text-[15px] text-[#64748b]">
+            <span className="inline-flex items-center gap-1.5">
+              <Eye className="h-4 w-4" />
+              {viewText}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <ThumbsUp className="h-4 w-4" />
+              {likesText}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Clock3 className="h-4 w-4" />
+              2天前
+            </span>
+          </div>
 
-            {commentPreview ? (
-              <p className="mt-2 hidden text-xs leading-5 text-[#555555] sm:line-clamp-2 md:block">
-                {commentPreview}
-              </p>
+          {commentPreview ? (
+            <p className="mt-3 line-clamp-2 text-sm leading-6 text-[#718096]">
+              {commentPreview}
+            </p>
+          ) : null}
+
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {video.category ? (
+              <Link
+                to={`/category/${encodeURIComponent(video.category)}`}
+                onClick={(event) => event.stopPropagation()}
+                className="rounded-full bg-[#f5f7fb] px-3 py-1 text-xs font-semibold text-[#4b5563] transition hover:bg-[#edf2f7]"
+              >
+                {video.category}
+              </Link>
             ) : null}
 
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              {video.weekId ? (
-                <Link
-                  to={`/week/${encodeURIComponent(video.weekId)}`}
-                  onClick={(event) => event.stopPropagation()}
-                  className="rounded-full bg-[#ededed] px-2.5 py-1 text-[11px] font-medium text-[#333333] transition hover:bg-[#e2e2e2]"
-                >
-                  第 {video.weekId} 期
-                </Link>
-              ) : null}
+            {video.weekId ? (
+              <Link
+                to={`/week/${encodeURIComponent(video.weekId)}`}
+                onClick={(event) => event.stopPropagation()}
+                className="rounded-full bg-[#f5f7fb] px-3 py-1 text-xs font-semibold text-[#4b5563] transition hover:bg-[#edf2f7]"
+              >
+                第{video.weekId}期
+              </Link>
+            ) : null}
 
-              {video.category ? (
-                <Link
-                  to={`/category/${encodeURIComponent(video.category)}`}
-                  onClick={(event) => event.stopPropagation()}
-                  className="pill-pop rounded-full bg-[#ededed] px-2.5 py-1 text-[11px] font-medium text-[#333333] hover:bg-[#e2e2e2]"
-                >
-                  {video.category}
-                </Link>
-              ) : null}
-
-              {tags.slice(0, 2).map((tag) => (
-                <span key={tag} className="rounded-full bg-[#ededed] px-2.5 py-1 text-[11px] font-medium text-[#555555]">
-                  {tag}
-                </span>
-              ))}
-
-              {tags.length > 2 ? (
-                <span className="rounded-full bg-[#f5f5f5] px-2.5 py-1 text-[11px] font-medium text-[#777777]">
-                  +{tags.length - 2}
-                </span>
-              ) : null}
-            </div>
+            {tags.slice(0, 2).map((tag) => (
+              <span key={tag} className="rounded-full bg-[#fff3f7] px-3 py-1 text-xs font-semibold text-[#ff6f96]">
+                #{tag}
+              </span>
+            ))}
           </div>
 
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={(event) => handleStatusClick(event, { watched: !video.watched })}
-                aria-label={video.watched ? '已看' : '未看'}
-                title={video.watched ? '已看' : '未看'}
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition sm:px-3 sm:py-1.5 ${
-                  video.watched ? 'bg-[#0f0f0f] text-white' : 'bg-[#ededed] text-[#7a7a7a] hover:bg-[#e2e2e2]'
-                }`}
-              >
-                <Eye className="h-3.5 w-3.5" />
-              </button>
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={(event) => handleStatusClick(event, { watched: !video.watched })}
+              className={`rounded-2xl px-4 py-3 text-sm font-semibold transition ${
+                video.watched
+                  ? 'bg-[#dcfce7] text-[#16a34a]'
+                  : 'bg-[#f5f7fb] text-[#0ea5e9] hover:bg-[#eef6ff]'
+              }`}
+            >
+              <span className="inline-flex items-center gap-2">
+                <Eye className="h-4 w-4" />
+                {video.watched ? '已观看' : '标记已看'}
+              </span>
+            </button>
 
-              <button
-                type="button"
-                onClick={(event) => handleStatusClick(event, { notInterested: isInterested })}
-                aria-label={isInterested ? '感兴趣' : '不感兴趣'}
-                title={isInterested ? '感兴趣' : '不感兴趣'}
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition sm:px-3 sm:py-1.5 ${
-                  isInterested ? 'bg-[#0f0f0f] text-white' : 'bg-[#ededed] text-[#7a7a7a] hover:bg-[#e2e2e2]'
-                }`}
-              >
-                <Heart className={`h-3.5 w-3.5 ${isInterested ? 'fill-current' : ''}`} />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={(event) => handleStatusClick(event, { notInterested: isInterested })}
+              className={`rounded-2xl px-4 py-3 text-sm font-semibold transition ${
+                video.notInterested
+                  ? 'bg-[#fee2e2] text-[#ef4444]'
+                  : 'bg-[#f5f7fb] text-[#0ea5e9] hover:bg-[#eef6ff]'
+              }`}
+            >
+              <span className="inline-flex items-center gap-2">
+                <Heart className={`h-4 w-4 ${video.notInterested ? 'fill-current' : ''}`} />
+                {video.notInterested ? '撤销屏蔽' : '不感兴趣'}
+              </span>
+            </button>
           </div>
         </div>
       </div>

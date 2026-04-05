@@ -27,7 +27,7 @@ const App = () => (
       <HashRouter>
         <div className="min-h-screen">
           <Navigation />
-          <main className="mx-auto w-full max-w-[1440px]">
+          <main className="mx-auto w-full max-w-[1580px]">
             <Suspense fallback={<LoadingState label="页面加载中..." />}>
               <Routes>
                 <Route path="/" element={<IndexPage />} />

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, ChevronDown, Filter, Search } from 'lucide-react';
+import { Check, ChevronDown, Filter, Search, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
@@ -30,26 +30,26 @@ const FilterSelect = ({ label, placeholder, value, onChange, options, disabled =
 
   return (
     <div>
-      <label className="mb-2 block text-sm font-medium text-[#0f0f0f]">{label}</label>
+      <label className="mb-2 block text-sm font-semibold text-[#334155]">{label}</label>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
             type="button"
             variant="outline"
             disabled={disabled}
-            className="h-12 w-full justify-between rounded-xl border-[#d3d3d3] bg-white px-4 text-left font-normal text-[#0f0f0f] hover:bg-white"
+            className="h-12 w-full justify-between rounded-2xl border-[#d9e2ef] bg-white px-4 text-left font-normal text-[#0f172a] shadow-[0_8px_20px_rgba(148,163,184,0.08)] hover:bg-white"
           >
-            <span className={`truncate ${selected ? 'text-[#0f0f0f]' : 'text-[#606060]'}`}>
+            <span className={`truncate ${selected ? 'text-[#0f172a]' : 'text-[#64748b]'}`}>
               {selected?.label || placeholder}
             </span>
-            <ChevronDown className="ml-2 h-4 w-4 shrink-0 text-[#606060]" />
+            <ChevronDown className="ml-2 h-4 w-4 shrink-0 text-[#64748b]" />
           </Button>
         </PopoverTrigger>
 
-        <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] min-w-[280px] rounded-2xl border-[#e5e5e5] p-0">
+        <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] min-w-[280px] rounded-2xl border-[#e5edf7] p-0">
           <Command className="rounded-2xl bg-white">
-            <div className="border-b border-[#f0f0f0] px-3 py-2">
-              <div className="mb-2 inline-flex items-center gap-2 text-xs font-medium text-[#606060]">
+            <div className="border-b border-[#f0f4f9] px-3 py-2">
+              <div className="mb-2 inline-flex items-center gap-2 text-xs font-medium text-[#64748b]">
                 <Search className="h-3.5 w-3.5" />
                 搜索并选择
               </div>
@@ -57,7 +57,7 @@ const FilterSelect = ({ label, placeholder, value, onChange, options, disabled =
             </div>
 
             <CommandList className="max-h-72">
-              <CommandEmpty className="py-8 text-sm text-[#606060]">没有匹配项</CommandEmpty>
+              <CommandEmpty className="py-8 text-sm text-[#64748b]">没有匹配项</CommandEmpty>
               <CommandGroup>
                 <CommandItem
                   value={`all-${label}`}
@@ -65,7 +65,7 @@ const FilterSelect = ({ label, placeholder, value, onChange, options, disabled =
                     onChange('');
                     setOpen(false);
                   }}
-                  className="rounded-xl px-3 py-3 text-[#0f0f0f] data-[selected=true]:bg-[#f2f2f2] data-[selected=true]:text-[#0f0f0f]"
+                  className="rounded-xl px-3 py-3 text-[#0f172a] data-[selected=true]:bg-[#f5f7fb] data-[selected=true]:text-[#0f172a]"
                 >
                   <div className="flex w-full items-center justify-between">
                     <span>{placeholder}</span>
@@ -81,7 +81,7 @@ const FilterSelect = ({ label, placeholder, value, onChange, options, disabled =
                       onChange(option.value);
                       setOpen(false);
                     }}
-                    className="rounded-xl px-3 py-3 text-[#0f0f0f] data-[selected=true]:bg-[#f2f2f2] data-[selected=true]:text-[#0f0f0f]"
+                    className="rounded-xl px-3 py-3 text-[#0f172a] data-[selected=true]:bg-[#f5f7fb] data-[selected=true]:text-[#0f172a]"
                   >
                     <div className="flex w-full items-center justify-between gap-3">
                       <span className="truncate">{option.label}</span>
@@ -100,7 +100,7 @@ const FilterSelect = ({ label, placeholder, value, onChange, options, disabled =
 
 const SegmentedFilter = ({ label, value, onChange, options, disabled = false }) => (
   <div>
-    <label className="mb-2 block text-sm font-medium text-[#0f0f0f]">{label}</label>
+    <label className="mb-2 block text-sm font-semibold text-[#334155]">{label}</label>
     <div className="flex flex-wrap gap-2">
       {options.map((option) => {
         const isActive = value === option.value;
@@ -111,10 +111,10 @@ const SegmentedFilter = ({ label, value, onChange, options, disabled = false }) 
             type="button"
             disabled={disabled}
             onClick={() => onChange(option.value)}
-            className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+            className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
               isActive
-                ? 'bg-[#0f0f0f] text-white'
-                : 'bg-[#f2f2f2] text-[#0f0f0f] hover:bg-[#e5e5e5]'
+                ? 'bg-[#ff6f96] text-white shadow-[0_10px_22px_rgba(255,111,150,0.24)]'
+                : 'bg-white text-[#475569] shadow-[0_8px_18px_rgba(148,163,184,0.1)] hover:bg-[#f8fbff]'
             } disabled:cursor-not-allowed disabled:opacity-60`}
           >
             {option.label}
@@ -125,7 +125,7 @@ const SegmentedFilter = ({ label, value, onChange, options, disabled = false }) 
   </div>
 );
 
-const FilterBar = ({ filters, onFilterChange, weeks, categories = [], disabled = false }) => {
+const FilterBar = ({ filters, onFilterChange, weeks, categories = [], disabled = false, collapsed = false, onToggleCollapse }) => {
   const weekOptions = dedupeByValue(
     weeks.map((week) => ({
       value: week.number,
@@ -141,68 +141,82 @@ const FilterBar = ({ filters, onFilterChange, weeks, categories = [], disabled =
   );
 
   return (
-    <motion.div
-      className="rounded-[22px] border border-[#e5e5e5] bg-white p-4 md:p-5"
+    <motion.section
+      className="overflow-hidden rounded-[28px] border border-white/70 bg-[linear-gradient(135deg,rgba(255,255,255,0.92),rgba(236,246,255,0.88))] shadow-[0_24px_60px_rgba(148,163,184,0.18)]"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.08, duration: 0.28 }}
     >
-      <div className="mb-5 flex items-start gap-3 sm:items-center">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#ff0000] text-white">
-          <Filter className="h-5 w-5" />
+      <button
+        type="button"
+        onClick={onToggleCollapse}
+        className="flex w-full items-center justify-between gap-4 px-6 py-6 text-left"
+      >
+        <div className="flex items-center gap-4">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#ff6f96] text-white shadow-[0_14px_30px_rgba(255,111,150,0.28)]">
+            <Filter className="h-6 w-6" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h3 className="text-[20px] font-extrabold text-[#1f2937]">筛选条件</h3>
+              <Sparkles className="h-5 w-5 text-[#f5b700]" />
+            </div>
+            <p className="mt-1 text-sm text-[#64748b]">按分区、期数、观看状态和兴趣状态快速过滤内容。</p>
+          </div>
         </div>
-        <div className="min-w-0">
-          <h3 className="text-lg font-semibold text-[#0f0f0f]">筛选内容</h3>
-          <p className="text-sm text-[#606060]">分类和期数支持搜索，状态改成直接点击切换。</p>
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-[#64748b] shadow-[0_12px_26px_rgba(148,163,184,0.16)]">
+          <ChevronDown className={`h-6 w-6 transition-transform ${collapsed ? '' : 'rotate-180'}`} />
+        </span>
+      </button>
+
+      {!collapsed ? (
+        <div className="grid grid-cols-1 gap-4 border-t border-white/70 px-6 pb-6 pt-5 lg:grid-cols-2 xl:grid-cols-4">
+          <FilterSelect
+            label="期数"
+            placeholder="全部期数"
+            value={filters.weekId || ''}
+            onChange={(nextValue) => onFilterChange({ weekId: nextValue })}
+            options={weekOptions}
+            disabled={disabled}
+            searchPlaceholder="搜索期数..."
+          />
+
+          <FilterSelect
+            label="分类"
+            placeholder="全部分类"
+            value={filters.category || ''}
+            onChange={(nextValue) => onFilterChange({ category: nextValue })}
+            options={categoryOptions}
+            disabled={disabled}
+            searchPlaceholder="搜索分类..."
+          />
+
+          <SegmentedFilter
+            label="观看状态"
+            value={filters.watched}
+            disabled={disabled}
+            onChange={(nextValue) => onFilterChange({ watched: nextValue })}
+            options={[
+              { label: '全部', value: undefined },
+              { label: '未观看', value: false },
+              { label: '已观看', value: true },
+            ]}
+          />
+
+          <SegmentedFilter
+            label="兴趣状态"
+            value={filters.notInterested}
+            disabled={disabled}
+            onChange={(nextValue) => onFilterChange({ notInterested: nextValue })}
+            options={[
+              { label: '全部', value: undefined },
+              { label: '感兴趣', value: false },
+              { label: '不感兴趣', value: true },
+            ]}
+          />
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-4">
-        <FilterSelect
-          label="期数"
-          placeholder="全部期数"
-          value={filters.weekId || ''}
-          onChange={(nextValue) => onFilterChange({ weekId: nextValue })}
-          options={weekOptions}
-          disabled={disabled}
-          searchPlaceholder="搜索期数..."
-        />
-
-        <FilterSelect
-          label="分类"
-          placeholder="全部分类"
-          value={filters.category || ''}
-          onChange={(nextValue) => onFilterChange({ category: nextValue })}
-          options={categoryOptions}
-          disabled={disabled}
-          searchPlaceholder="搜索分类..."
-        />
-
-        <SegmentedFilter
-          label="观看状态"
-          value={filters.watched}
-          disabled={disabled}
-          onChange={(nextValue) => onFilterChange({ watched: nextValue })}
-          options={[
-            { label: '全部', value: undefined },
-            { label: '未观看', value: false },
-            { label: '已观看', value: true },
-          ]}
-        />
-
-        <SegmentedFilter
-          label="兴趣状态"
-          value={filters.notInterested}
-          disabled={disabled}
-          onChange={(nextValue) => onFilterChange({ notInterested: nextValue })}
-          options={[
-            { label: '全部', value: undefined },
-            { label: '感兴趣', value: false },
-            { label: '不感兴趣', value: true },
-          ]}
-        />
-      </div>
-    </motion.div>
+      ) : null}
+    </motion.section>
   );
 };
 

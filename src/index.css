@@ -72,11 +72,14 @@
   }
   body {
     @apply bg-background text-foreground;
-    background: #fff;
+    background:
+      radial-gradient(circle at top left, rgba(255, 124, 161, 0.12), transparent 28%),
+      radial-gradient(circle at top right, rgba(59, 130, 246, 0.12), transparent 26%),
+      linear-gradient(180deg, #f7f9ff 0%, #fffafc 48%, #f8fbff 100%);
     font-family:
-      Roboto,
-      "Noto Sans SC",
+      "Alibaba PuHuiTi",
       "PingFang SC",
+      "Noto Sans SC",
       "Microsoft YaHei",
       sans-serif;
     min-height: 100vh;
