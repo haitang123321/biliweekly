@@ -152,12 +152,12 @@ const FilterBar = ({
   if (compact) {
     return (
       <motion.section
-        className="rounded-[14px] bg-[#f6f7f8] p-4"
+        className="rounded-[16px] bg-[#f6f7f8] p-3 sm:p-4"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.08, duration: 0.28 }}
       >
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-4">
           <FilterSelect
             label="期数"
             placeholder="全部期数"

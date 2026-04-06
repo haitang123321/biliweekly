@@ -118,27 +118,27 @@ const Index = () => {
 
   return (
     <motion.div
-      className="mx-auto px-4 py-6 sm:px-6"
+      className="mx-auto max-w-[760px] px-3 py-4 sm:max-w-[1580px] sm:px-6 sm:py-6"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.24 }}
     >
-      <section className="rounded-[18px] bg-white px-5 py-5 shadow-[0_2px_10px_rgba(0,0,0,0.04)]">
-        <div className="flex flex-col gap-4 border-b border-[#f1f2f3] pb-5 lg:flex-row lg:items-start lg:justify-between">
+      <section className="rounded-[18px] bg-white px-3 py-4 shadow-[0_2px_10px_rgba(0,0,0,0.04)] sm:px-5 sm:py-5">
+        <div className="flex flex-col gap-4 border-b border-[#f1f2f3] pb-4 sm:pb-5 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                className="inline-flex items-center gap-2 rounded-full bg-[#f6f7f8] px-4 py-2 text-[22px] font-semibold leading-none text-[#18191c]"
+                className="inline-flex items-center gap-2 rounded-full bg-[#f6f7f8] px-3 py-2 text-[18px] font-semibold leading-none text-[#18191c] sm:px-4 sm:text-[22px]"
               >
                 <span>第{currentWeek?.number || '--'}期({updateDate}更新)</span>
                 <ChevronDown className="h-4 w-4 text-[#61666d]" />
               </button>
             </div>
-            <div className="mt-3 text-sm text-[#9499a0]">每周五晚 18:00 更新</div>
+            <div className="mt-2 text-xs text-[#9499a0] sm:mt-3 sm:text-sm">每周五晚 18:00 更新</div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => {
@@ -153,7 +153,7 @@ const Index = () => {
                   })
                 );
               }}
-              className="inline-flex items-center gap-2 rounded-full bg-[#f6f7f8] px-4 py-2 text-sm text-[#61666d] transition hover:bg-[#eceef1]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#f6f7f8] px-3 py-2 text-xs text-[#61666d] transition hover:bg-[#eceef1] sm:px-4 sm:text-sm"
             >
               <RefreshCw className="h-4 w-4" />
               重置筛选
@@ -163,7 +163,7 @@ const Index = () => {
           </div>
         </div>
 
-        <div className="mt-5">
+        <div className="mt-4 sm:mt-5">
           <FilterBar
             filters={filters}
             onFilterChange={applyFilterChange}
@@ -174,13 +174,13 @@ const Index = () => {
           />
         </div>
 
-        <div className="mt-6">
+        <div className="mt-5 sm:mt-6">
           {videos.length === 0 ? (
             <EmptyState title="暂无视频数据" description="试试切换期数、分类或者放宽筛选条件。" />
           ) : (
             <>
               <motion.div
-                className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                className="grid grid-cols-1 gap-y-6 sm:gap-x-4 sm:gap-y-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
                 initial="hidden"
                 animate="show"
                 variants={{
@@ -200,13 +200,13 @@ const Index = () => {
               </motion.div>
 
               <div className="mt-8 flex flex-col items-center gap-4">
-                <div className="text-sm text-[#9499a0]">共 {total} 条内容，第 {filters.page + 1} / {totalPages} 页</div>
-                <div className="flex items-center gap-3">
+                <div className="text-xs text-[#9499a0] sm:text-sm">共 {total} 条内容，第 {filters.page + 1} / {totalPages} 页</div>
+                <div className="flex items-center gap-2 sm:gap-3">
                   <button
                     type="button"
                     onClick={() => handlePageChange(filters.page - 1)}
                     disabled={filters.page === 0}
-                    className="rounded-full bg-[#f6f7f8] px-5 py-2 text-sm text-[#61666d] transition hover:bg-[#eceef1] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-full bg-[#f6f7f8] px-4 py-2 text-xs text-[#61666d] transition hover:bg-[#eceef1] disabled:cursor-not-allowed disabled:opacity-50 sm:px-5 sm:text-sm"
                   >
                     上一页
                   </button>
@@ -214,12 +214,12 @@ const Index = () => {
                     type="button"
                     onClick={() => handlePageChange(filters.page + 1)}
                     disabled={filters.page >= totalPages - 1}
-                    className="rounded-full bg-[#00aeec] px-5 py-2 text-sm text-white transition hover:bg-[#00a1d6] disabled:cursor-not-allowed disabled:bg-[#c9ccd1]"
+                    className="rounded-full bg-[#00aeec] px-4 py-2 text-xs text-white transition hover:bg-[#00a1d6] disabled:cursor-not-allowed disabled:bg-[#c9ccd1] sm:px-5 sm:text-sm"
                   >
                     下一页
                   </button>
                 </div>
-                <div className="text-sm text-[#9499a0]">到底了</div>
+                <div className="text-xs text-[#9499a0] sm:text-sm">到底了</div>
               </div>
             </>
           )}

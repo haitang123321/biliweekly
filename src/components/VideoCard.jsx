@@ -66,8 +66,8 @@ const VideoCard = ({ video, onStatusUpdate, onCategorySelect, index = 0 }) => {
         },
       }}
     >
-      <div className="overflow-hidden rounded-[14px] bg-white transition-transform duration-200 group-hover:-translate-y-0.5">
-        <div className="relative overflow-hidden rounded-[14px] bg-[#f1f2f5]">
+      <div className="overflow-hidden rounded-[16px] bg-white transition-transform duration-200 group-hover:-translate-y-0.5">
+        <div className="relative overflow-hidden rounded-[16px] bg-[#f1f2f5]">
           <img
             src={imgError ? DEFAULT_THUMBNAIL : video.thumbnail || DEFAULT_THUMBNAIL}
             alt={video.title}
@@ -84,11 +84,11 @@ const VideoCard = ({ video, onStatusUpdate, onCategorySelect, index = 0 }) => {
         </div>
 
         <div className="px-1 pb-2 pt-3">
-          <p className="line-clamp-2 min-h-[44px] text-[15px] font-medium leading-[22px] text-[#18191c]">
+          <p className="line-clamp-2 min-h-[42px] text-[15px] font-medium leading-[21px] text-[#18191c]">
             {video.title}
           </p>
 
-          <div className="mt-2 flex items-center text-[13px] text-[#9499a0]">
+          <div className="mt-1.5 flex items-center text-[13px] text-[#9499a0]">
             <UserRound className="mr-1 h-4 w-4" />
             <span className="truncate">{video.upMaster || '未知 UP 主'}</span>
           </div>
@@ -117,7 +117,7 @@ const VideoCard = ({ video, onStatusUpdate, onCategorySelect, index = 0 }) => {
             <span className="line-clamp-1 text-[#61666d]">{weeklyHint}</span>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+          <div className="mt-3 flex flex-wrap items-center gap-2 opacity-100 transition-opacity duration-200 sm:opacity-0 sm:group-hover:opacity-100">
             <button
               type="button"
               onClick={toggleWatched}

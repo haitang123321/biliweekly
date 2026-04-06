@@ -39,15 +39,16 @@ const Navigation = () => {
   const currentContext = getCurrentContext();
 
   return (
-    <nav className="sticky top-0 z-40 border-b border-white/60 bg-white/90 backdrop-blur-xl">
-      <div className="mx-auto flex h-20 w-full max-w-[1580px] items-center justify-between gap-3 px-4 sm:px-6">
+    <nav className="sticky top-0 z-40 border-b border-[#f1f2f3] bg-white/95 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 w-full max-w-[1580px] items-center justify-between gap-3 px-4 sm:h-20 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
-          <Link to="/" className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#ff6f96] text-xl font-bold text-white shadow-[0_10px_30px_rgba(255,111,150,0.35)]">
+          <Link to="/" className="flex items-center gap-2.5 sm:gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#fb7299] text-base font-bold text-white shadow-[0_8px_20px_rgba(251,114,153,0.28)] sm:h-12 sm:w-12 sm:text-xl">
               B
             </div>
             <div className="min-w-0">
-              <div className="text-[18px] font-extrabold tracking-tight text-[#ff5d8f] sm:text-[20px]">视频管理系统</div>
+              <div className="text-[16px] font-bold tracking-tight text-[#18191c] sm:text-[20px]">视频管理系统</div>
+              <div className="hidden text-xs text-[#9499a0] sm:block">移动版内容流</div>
             </div>
           </Link>
         </div>
@@ -109,7 +110,7 @@ const Navigation = () => {
           <SheetTrigger asChild>
             <button
               type="button"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#334155] shadow-[0_8px_20px_rgba(148,163,184,0.16)] md:hidden"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#f6f7f8] text-[#61666d] md:hidden"
               aria-label="打开导航菜单"
             >
               <Menu className="h-5 w-5" />
@@ -173,6 +174,36 @@ const Navigation = () => {
             </div>
           </SheetContent>
         </Sheet>
+      </div>
+
+      <div className="border-t border-[#f6f7f8] bg-white px-4 py-2 md:hidden">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = item.match(location.pathname);
+
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ${
+                  isActive ? 'bg-[#ffe8ef] text-[#fb7299]' : 'bg-[#f6f7f8] text-[#61666d]'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {item.label}
+              </Link>
+            );
+          })}
+          <button type="button" className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#f6f7f8] px-3 py-1.5 text-xs font-medium text-[#61666d]">
+            <Search className="h-3.5 w-3.5" />
+            搜索
+          </button>
+          <button type="button" className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#f6f7f8] px-3 py-1.5 text-xs font-medium text-[#61666d]">
+            <Bell className="h-3.5 w-3.5" />
+            消息
+          </button>
+        </div>
       </div>
     </nav>
   );
