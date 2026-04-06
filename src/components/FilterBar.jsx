@@ -125,7 +125,16 @@ const SegmentedFilter = ({ label, value, onChange, options, disabled = false }) 
   </div>
 );
 
-const FilterBar = ({ filters, onFilterChange, weeks, categories = [], disabled = false, collapsed = false, onToggleCollapse }) => {
+const FilterBar = ({
+  filters,
+  onFilterChange,
+  weeks,
+  categories = [],
+  disabled = false,
+  collapsed = false,
+  onToggleCollapse,
+  compact = false,
+}) => {
   const weekOptions = dedupeByValue(
     weeks.map((week) => ({
       value: week.number,
@@ -139,6 +148,63 @@ const FilterBar = ({ filters, onFilterChange, weeks, categories = [], disabled =
       label: category,
     }))
   );
+
+  if (compact) {
+    return (
+      <motion.section
+        className="rounded-[14px] bg-[#f6f7f8] p-4"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.08, duration: 0.28 }}
+      >
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-4">
+          <FilterSelect
+            label="期数"
+            placeholder="全部期数"
+            value={filters.weekId || ''}
+            onChange={(nextValue) => onFilterChange({ weekId: nextValue })}
+            options={weekOptions}
+            disabled={disabled}
+            searchPlaceholder="搜索期数..."
+          />
+
+          <FilterSelect
+            label="分类"
+            placeholder="全部分类"
+            value={filters.category || ''}
+            onChange={(nextValue) => onFilterChange({ category: nextValue })}
+            options={categoryOptions}
+            disabled={disabled}
+            searchPlaceholder="搜索分类..."
+          />
+
+          <SegmentedFilter
+            label="观看状态"
+            value={filters.watched}
+            disabled={disabled}
+            onChange={(nextValue) => onFilterChange({ watched: nextValue })}
+            options={[
+              { label: '全部', value: undefined },
+              { label: '未观看', value: false },
+              { label: '已观看', value: true },
+            ]}
+          />
+
+          <SegmentedFilter
+            label="兴趣状态"
+            value={filters.notInterested}
+            disabled={disabled}
+            onChange={(nextValue) => onFilterChange({ notInterested: nextValue })}
+            options={[
+              { label: '全部', value: undefined },
+              { label: '感兴趣', value: false },
+              { label: '不感兴趣', value: true },
+            ]}
+          />
+        </div>
+      </motion.section>
+    );
+  }
 
   return (
     <motion.section
