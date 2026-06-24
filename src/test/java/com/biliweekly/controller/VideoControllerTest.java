@@ -3,6 +3,7 @@ package com.biliweekly.controller;
 import com.biliweekly.dto.ApiResponse;
 import com.biliweekly.dto.VideoDTO;
 import com.biliweekly.dto.WeeklyImportResponse;
+import com.biliweekly.service.WeeklyImportTaskService;
 import com.biliweekly.service.VideoService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +31,9 @@ class VideoControllerTest {
     @MockBean
     private VideoService videoService;
 
+    @MockBean
+    private WeeklyImportTaskService weeklyImportTaskService;
+
     @Test
     void listReturnsUnifiedVideoContract() throws Exception {
         VideoDTO dto = new VideoDTO();
@@ -38,7 +42,7 @@ class VideoControllerTest {
         dto.thumbnail = "cover.jpg";
         dto.watched = true;
 
-        when(videoService.listVideos(eq("知识"), eq(3), eq(false), eq(false), eq(0), eq(10)))
+        when(videoService.listVideos(eq("知识"), eq(3), eq(false), eq(false), eq((String) null), eq((String) null), eq("sql_like"), eq(0), eq(10)))
                 .thenReturn(new ApiResponse<>(List.of(dto), 1));
 
         mockMvc.perform(get("/api/videos")
@@ -46,6 +50,7 @@ class VideoControllerTest {
                         .param("weekId", "3")
                         .param("watched", "false")
                         .param("notInterested", "false")
+                        .param("size", "10")
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("success"))
@@ -53,7 +58,7 @@ class VideoControllerTest {
                 .andExpect(jsonPath("$.data[0].thumbnail").value("cover.jpg"))
                 .andExpect(jsonPath("$.data[0].watched").value(true));
 
-        verify(videoService).listVideos("知识", 3, false, false, 0, 10);
+        verify(videoService).listVideos("知识", 3, false, false, null, null, "sql_like", 0, 10);
     }
 
     @Test

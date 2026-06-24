@@ -6,9 +6,11 @@ import com.biliweekly.dto.WeeklyImportRequest;
 import com.biliweekly.entity.UserMark;
 import com.biliweekly.entity.Video;
 import com.biliweekly.entity.VideoCategory;
+import com.biliweekly.entity.VideoCategorySnapshot;
 import com.biliweekly.entity.Weekly;
 import com.biliweekly.repository.UserMarkRepository;
 import com.biliweekly.repository.VideoCategoryRepository;
+import com.biliweekly.repository.VideoCategorySnapshotRepository;
 import com.biliweekly.repository.VideoRepository;
 import com.biliweekly.repository.WeeklyRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -18,8 +20,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.util.List;
@@ -46,6 +46,15 @@ class VideoServiceTest {
 
     @Mock
     private WeeklyRepository weeklyRepository;
+
+    @Mock
+    private VideoCategorySnapshotRepository snapshotRepository;
+
+    @Mock
+    private CategoryService categoryService;
+
+    @Mock
+    private DemoModeService demoModeService;
 
     @Spy
     private ObjectMapper objectMapper = new ObjectMapper();
@@ -75,16 +84,25 @@ class VideoServiceTest {
         mark.notInterested = false;
         mark.note = "done";
 
-        when(videoRepository.findAll(any(Specification.class), any(Pageable.class)))
-                .thenReturn(new PageImpl<>(List.of(video), Pageable.unpaged(), 1));
+        VideoCategorySnapshot snapshot = new VideoCategorySnapshot();
+        snapshot.videoId = 1L;
+        snapshot.primaryGroup = "知识";
+        snapshot.secondaryLabel = "科学科普";
+
+        when(videoRepository.findAll(any(Specification.class), any(org.springframework.data.domain.Sort.class)))
+                .thenReturn(List.of(video));
         when(videoCategoryRepository.findAllByVideoIdIn(List.of(1L))).thenReturn(List.of(category));
         when(userMarkRepository.findAllByVideoIdIn(List.of(1L))).thenReturn(List.of(mark));
+        when(userMarkRepository.findAll()).thenReturn(List.of(mark));
+        when(snapshotRepository.findAllByVideoIdIn(List.of(1L))).thenReturn(List.of(snapshot));
+        when(demoModeService.currentInterestMode()).thenReturn("hybrid");
 
-        ApiResponse<List<VideoDTO>> response = videoService.listVideos("知识", 9, true, false, 0, 10);
+        ApiResponse<List<VideoDTO>> response = videoService.listVideos("知识", 9, true, false, null, null, "sql_like", 0, 10);
 
         assertThat(response.data).hasSize(1);
         assertThat(response.data.get(0).title).isEqualTo("Demo");
         assertThat(response.data.get(0).category).isEqualTo("知识");
+        assertThat(response.data.get(0).secondaryCategory).isEqualTo("科学科普");
         assertThat(response.data.get(0).watched).isTrue();
         assertThat(response.data.get(0).notInterested).isFalse();
     }
@@ -141,6 +159,14 @@ class VideoServiceTest {
             saved.id = 2L;
             return saved;
         });
+        when(categoryService.refreshSnapshot(any(Video.class))).thenAnswer(invocation -> {
+            Video input = invocation.getArgument(0);
+            VideoCategorySnapshot snapshot = new VideoCategorySnapshot();
+            snapshot.videoId = input.id;
+            snapshot.primaryGroup = "影视";
+            snapshot.secondaryLabel = "影视";
+            return snapshot;
+        });
 
         ApiResponse<?> response = videoService.importWeekly(request);
 
@@ -160,6 +186,6 @@ class VideoServiceTest {
                         video.weekNumber.equals(364)
         ));
         verify(videoCategoryRepository).deleteAllByVideoId(2L);
-        verify(videoCategoryRepository, times(3)).save(any(VideoCategory.class));
+        verify(videoCategoryRepository, times(1)).save(any(VideoCategory.class));
     }
 }

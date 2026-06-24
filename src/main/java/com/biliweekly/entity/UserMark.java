@@ -2,6 +2,8 @@ package com.biliweekly.entity;
 
 import jakarta.persistence.*;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "user_mark")
 public class UserMark {
@@ -17,6 +19,24 @@ public class UserMark {
 
     @Column(name = "not_interested")
     public Boolean notInterested;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "watch_state", length = 32)
+    public WatchState watchState;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "interest_state", length = 32)
+    public InterestState interestState;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "watch_source", length = 32)
+    public WatchSource watchSource;
+
+    @Column(name = "watch_synced_at")
+    public LocalDateTime watchSyncedAt;
+
+    @Column(name = "interest_score")
+    public Double interestScore;
 
     @Column(columnDefinition = "TEXT")
     public String note;
@@ -37,8 +57,27 @@ public class UserMark {
         return notInterested;
     }
 
+    public WatchState getWatchState() {
+        return watchState;
+    }
+
+    public InterestState getInterestState() {
+        return interestState;
+    }
+
+    public WatchSource getWatchSource() {
+        return watchSource;
+    }
+
+    public LocalDateTime getWatchSyncedAt() {
+        return watchSyncedAt;
+    }
+
+    public Double getInterestScore() {
+        return interestScore;
+    }
+
     public String getNote() {
         return note;
     }
-
 }

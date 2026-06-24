@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
@@ -27,4 +28,13 @@ public interface VideoRepository extends JpaRepository<Video, Long>, JpaSpecific
     @Query("SELECT DISTINCT v FROM Video v LEFT JOIN UserMark um ON v.id = um.videoId " +
             "WHERE (:notInterested IS NULL OR um.notInterested = :notInterested)")
     List<Video> findByNotInterestedStatus(@Param("notInterested") Boolean notInterested);
+
+    @Query("select max(v.weekNumber) from Video v")
+    Integer findLatestWeekNumber();
+
+    @Query("select v.weekNumber, count(v.id) from Video v where v.weekNumber is not null group by v.weekNumber order by v.weekNumber asc")
+    List<Object[]> aggregateByWeek();
+
+    @Query("select v.author, count(v.id) from Video v where v.author is not null and v.author <> '' group by v.author order by count(v.id) desc")
+    List<Object[]> aggregateByAuthor(Pageable pageable);
 }

@@ -22,4 +22,11 @@ public class VideoDTO {
     public Boolean notInterested;
     public String note;
     public Long publishedAt;
+    public String primaryGroup;
+    public String secondaryCategory;
+    public String watchState;
+    public String interestState;
+    public String watchSource;
+    public Double interestScore;
+    public Boolean favorite;
 }
