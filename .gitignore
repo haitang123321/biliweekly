@@ -8,6 +8,8 @@
 *.log
 
 # Frontend
+bili_paper/node_modules/
+bili_paper/dist/
 nocode/node_modules/
 nocode/dist/
 nocode/build/
