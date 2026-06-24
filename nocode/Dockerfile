@@ -2,8 +2,7 @@ FROM node:20-alpine AS build
 WORKDIR /app
 
 ARG PUBLIC_PATH=/weekly
-ENV NODE_ENV=production \
-    PUBLIC_PATH=${PUBLIC_PATH}
+ENV PUBLIC_PATH=${PUBLIC_PATH}
 
 COPY package*.json ./
 RUN npm ci

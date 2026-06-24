@@ -17,6 +17,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/videos")
 public class VideoController {
+    private static final List<String> CATEGORY_SENTINELS = List.of("全部分区", "全部分类");
 
     private final VideoService videoService;
     private final WeeklyImportTaskService weeklyImportTaskService;
@@ -36,7 +37,7 @@ public class VideoController {
                                             @RequestParam(defaultValue = "sql_like") String searchMode,
                                             @RequestParam(defaultValue = "0") int page,
                                             @RequestParam(defaultValue = "50") int size) {
-        return videoService.listVideos(categoryGroup, weekId, watched, notInterested, q, interestState, searchMode, page, size);
+        return videoService.listVideos(normalizeCategoryGroup(categoryGroup), weekId, watched, notInterested, q, interestState, searchMode, page, size);
     }
 
     @GetMapping("/{id}")
@@ -92,5 +93,18 @@ public class VideoController {
     public ApiResponse<List<WeekOptionDTO>> getWeeks(@RequestParam(defaultValue = "0") int page,
                                                      @RequestParam(defaultValue = "50") int size) {
         return videoService.getWeeks(page, size);
+    }
+
+    private String normalizeCategoryGroup(String rawCategoryGroup) {
+        if (rawCategoryGroup == null) {
+            return null;
+        }
+
+        String normalized = rawCategoryGroup.trim();
+        if (normalized.isEmpty() || CATEGORY_SENTINELS.contains(normalized)) {
+            return null;
+        }
+
+        return normalized;
     }
 }

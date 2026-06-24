@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { useSearchParams } from 'react-router-dom';
 import { ChevronDown, RefreshCw } from 'lucide-react';
 import FilterBar from '@/components/FilterBar';
+import DemoLabPanel from '@/components/DemoLabPanel';
 import VideoCard from '@/components/VideoCard';
 import WeeklyImportPanel from '@/components/WeeklyImportPanel';
 import EmptyState from '@/components/states/EmptyState';
@@ -146,6 +147,7 @@ const Index = () => {
                   writeFiltersToSearchParams(searchParams, {
                     page: 0,
                     size: filters.size || DEFAULT_PAGE_SIZE,
+                    q: '',
                     category: '',
                     weekId: currentWeek?.number || '',
                     watched: undefined,
@@ -159,9 +161,15 @@ const Index = () => {
               重置筛选
             </button>
 
-            <WeeklyImportPanel onImport={(rawText) => importMutation.mutate(rawText)} isImporting={importMutation.isPending} />
+                  <WeeklyImportPanel onImport={(rawText) => importMutation.mutate(rawText)} isImporting={importMutation.isPending} />
           </div>
         </div>
+
+        {filters.q ? (
+          <div className="mt-4 rounded-2xl bg-[#f8fafc] px-4 py-3 text-sm text-[#475569]">
+            当前搜索：<span className="font-semibold text-[#0f172a]">{filters.q}</span>
+          </div>
+        ) : null}
 
         <div className="mt-4 sm:mt-5">
           <FilterBar
@@ -172,6 +180,10 @@ const Index = () => {
             disabled={markMutation.isPending || importMutation.isPending}
             compact
           />
+        </div>
+
+        <div className="mt-5">
+          <DemoLabPanel />
         </div>
 
         <div className="mt-5 sm:mt-6">

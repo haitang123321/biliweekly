@@ -1,4 +1,15 @@
 export const DEFAULT_PAGE_SIZE = 50;
+export const ALL_CATEGORY_SENTINELS = ['全部分区', '全部分类'];
+
+export const normalizeCategoryFilter = (value) => {
+  const normalizedValue = String(value ?? '').trim();
+
+  if (!normalizedValue || ALL_CATEGORY_SENTINELS.includes(normalizedValue)) {
+    return '';
+  }
+
+  return normalizedValue;
+};
 
 export const normalizeVideo = (video = {}) => ({
   id: video.id ?? '',
@@ -20,6 +31,13 @@ export const normalizeVideo = (video = {}) => ({
   notInterested: Boolean(video.notInterested),
   note: video.note ?? '',
   publishedAt: video.publishedAt ?? null,
+  primaryGroup: String(video.primaryGroup ?? video.category ?? '').trim() || '综合其他',
+  secondaryCategory: String(video.secondaryCategory ?? '').trim() || String(video.category ?? '').trim() || '综合其他',
+  watchState: video.watchState ?? (video.watched ? 'WATCHED' : 'UNKNOWN'),
+  interestState: video.interestState ?? (video.notInterested ? 'NOT_INTERESTED' : 'UNKNOWN'),
+  watchSource: video.watchSource ?? '',
+  interestScore: Number(video.interestScore ?? 0),
+  favorite: Boolean(video.favorite),
 });
 
 export const normalizeWeekOption = (week = {}) => ({
@@ -34,8 +52,14 @@ export const buildVideoQueryParams = (filters = {}) => {
     size: Number(filters.size ?? DEFAULT_PAGE_SIZE),
   };
 
-  if (filters.category) {
-    params.category = filters.category;
+  const normalizedCategory = normalizeCategoryFilter(filters.category);
+
+  if (normalizedCategory) {
+    params.category = normalizedCategory;
+  }
+
+  if (filters.q) {
+    params.q = filters.q;
   }
 
   if (filters.weekId) {
@@ -48,6 +72,14 @@ export const buildVideoQueryParams = (filters = {}) => {
 
   if (typeof filters.notInterested === 'boolean') {
     params.notInterested = filters.notInterested;
+  }
+
+  if (filters.interestState) {
+    params.interestState = filters.interestState;
+  }
+
+  if (filters.searchMode) {
+    params.searchMode = filters.searchMode;
   }
 
   return params;
@@ -72,10 +104,13 @@ export const readFiltersFromSearchParams = (searchParams) => {
   return {
     page: Number.isNaN(page) || page < 0 ? 0 : page,
     size: Number.isNaN(size) || size <= 0 ? DEFAULT_PAGE_SIZE : size,
-    category: searchParams.get('category') || '',
+    q: searchParams.get('q') || '',
+    category: normalizeCategoryFilter(searchParams.get('category')),
     weekId: searchParams.get('weekId') || '',
     watched: parseBooleanParam(searchParams.get('watched')),
     notInterested: parseBooleanParam(searchParams.get('notInterested')),
+    interestState: searchParams.get('interestState') || '',
+    searchMode: searchParams.get('searchMode') || 'sql_like',
   };
 };
 
@@ -91,10 +126,13 @@ export const writeFiltersToSearchParams = (currentSearchParams, nextFilters) => 
     searchParams.set(key, String(value));
   };
 
-  setOrDelete('category', nextFilters.category);
+  setOrDelete('q', nextFilters.q);
+  setOrDelete('category', normalizeCategoryFilter(nextFilters.category));
   setOrDelete('weekId', nextFilters.weekId);
   setOrDelete('watched', nextFilters.watched);
   setOrDelete('notInterested', nextFilters.notInterested);
+  setOrDelete('interestState', nextFilters.interestState);
+  setOrDelete('searchMode', nextFilters.searchMode);
   setOrDelete('page', nextFilters.page);
   setOrDelete('size', nextFilters.size);
 

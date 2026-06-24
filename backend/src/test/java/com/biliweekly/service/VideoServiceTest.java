@@ -20,6 +20,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.util.List;
@@ -28,6 +30,8 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -89,11 +93,13 @@ class VideoServiceTest {
         snapshot.primaryGroup = "知识";
         snapshot.secondaryLabel = "科学科普";
 
-        when(videoRepository.findAll(any(Specification.class), any(org.springframework.data.domain.Sort.class)))
-                .thenReturn(List.of(video));
+        when(videoRepository.findAll(any(Specification.class), eq(PageRequest.of(0, 10, org.springframework.data.domain.Sort.by(
+                org.springframework.data.domain.Sort.Order.desc("pubdate").nullsLast(),
+                org.springframework.data.domain.Sort.Order.desc("id")
+        )))))
+                .thenReturn(new PageImpl<>(List.of(video)));
         when(videoCategoryRepository.findAllByVideoIdIn(List.of(1L))).thenReturn(List.of(category));
         when(userMarkRepository.findAllByVideoIdIn(List.of(1L))).thenReturn(List.of(mark));
-        when(userMarkRepository.findAll()).thenReturn(List.of(mark));
         when(snapshotRepository.findAllByVideoIdIn(List.of(1L))).thenReturn(List.of(snapshot));
         when(demoModeService.currentInterestMode()).thenReturn("hybrid");
 
@@ -105,6 +111,40 @@ class VideoServiceTest {
         assertThat(response.data.get(0).secondaryCategory).isEqualTo("科学科普");
         assertThat(response.data.get(0).watched).isTrue();
         assertThat(response.data.get(0).notInterested).isFalse();
+    }
+
+    @Test
+    void listVideosTreatsCategorySentinelAsUnfiltered() {
+        Video video = new Video();
+        video.id = 2L;
+        video.title = "Sentinel Demo";
+
+        when(videoRepository.findAll(any(Specification.class), eq(PageRequest.of(0, 10, org.springframework.data.domain.Sort.by(
+                org.springframework.data.domain.Sort.Order.desc("pubdate").nullsLast(),
+                org.springframework.data.domain.Sort.Order.desc("id")
+        )))))
+                .thenReturn(new PageImpl<>(List.of(video)));
+        when(videoCategoryRepository.findAllByVideoIdIn(List.of(2L))).thenReturn(List.of());
+        when(userMarkRepository.findAllByVideoIdIn(List.of(2L))).thenReturn(List.of());
+        when(snapshotRepository.findAllByVideoIdIn(List.of(2L))).thenReturn(List.of());
+        when(categoryService.resolvePrimaryGroup(video)).thenReturn("综合其他");
+        when(categoryService.resolveSecondaryLabel(video)).thenReturn("综合其他");
+        when(demoModeService.currentInterestMode()).thenReturn("hybrid");
+
+        ApiResponse<List<VideoDTO>> response = videoService.listVideos("全部分区", null, null, null, null, null, "sql_like", 0, 10);
+
+        assertThat(response.data).hasSize(1);
+        assertThat(response.total).isEqualTo(1);
+    }
+
+    @Test
+    void listVideosPassesRealCategoryFilterToRepositorySpecification() {
+        when(videoRepository.findAll(any(Specification.class), any(PageRequest.class)))
+                .thenReturn(new PageImpl<>(List.of()));
+
+        videoService.listVideos("影视", null, null, null, null, null, "sql_like", 0, 10);
+
+        verify(videoRepository).findAll(argThat((Specification<Video> specification) -> specification != null), any(PageRequest.class));
     }
 
     @Test

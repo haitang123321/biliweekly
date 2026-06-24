@@ -8,19 +8,19 @@ import EmptyState from '@/components/states/EmptyState';
 import ErrorState from '@/components/states/ErrorState';
 import LoadingState from '@/components/states/LoadingState';
 import { fetchVideos, updateVideoStatus } from '@/features/videos/videoApi';
-import { DEFAULT_PAGE_SIZE } from '@/features/videos/videoMappers';
+import { DEFAULT_PAGE_SIZE, normalizeCategoryFilter } from '@/features/videos/videoMappers';
 
 const CategoryPage = () => {
   const { categoryName } = useParams();
-  const decodedCategoryName = decodeURIComponent(categoryName || '');
+  const decodedCategoryName = normalizeCategoryFilter(decodeURIComponent(categoryName || ''));
+  const displayCategoryName = decodedCategoryName || '全部分区';
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const page = Math.max(0, Number(searchParams.get('page') ?? 0) || 0);
 
   const videosQuery = useQuery({
-    queryKey: ['videos-by-category', decodedCategoryName, page],
+    queryKey: ['videos-by-category', displayCategoryName, page],
     queryFn: () => fetchVideos({ category: decodedCategoryName, page, size: DEFAULT_PAGE_SIZE }),
-    enabled: Boolean(decodedCategoryName),
   });
 
   const markMutation = useMutation({
@@ -68,15 +68,17 @@ const CategoryPage = () => {
       >
         <div className="space-y-3">
           <Link
-            to={`/?category=${encodeURIComponent(decodedCategoryName)}`}
+            to={decodedCategoryName ? `/?category=${encodeURIComponent(decodedCategoryName)}` : '/'}
             className="inline-flex items-center rounded-full bg-[#f2f2f2] px-4 py-2 text-sm font-medium text-[#0f0f0f] transition-colors hover:bg-[#e5e5e5]"
           >
             <ArrowLeft className="mr-1 h-4 w-4" />
             返回首页筛选
           </Link>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-[#0f0f0f] md:text-4xl">{decodedCategoryName} 分类</h1>
-            <p className="mt-2 text-[#606060]">分类页改成同一套推荐流视觉，浏览和筛选更统一。</p>
+            <h1 className="text-3xl font-bold tracking-tight text-[#0f0f0f] md:text-4xl">{displayCategoryName} 分类</h1>
+            <p className="mt-2 text-[#606060]">
+              {decodedCategoryName ? '分类页改成同一套推荐流视觉，浏览和筛选更统一。' : '当前展示全部分区内容，方便统一浏览和继续细分筛选。'}
+            </p>
           </div>
         </div>
         <div className="w-full rounded-2xl bg-[#f8f8f8] px-5 py-4 md:w-auto">

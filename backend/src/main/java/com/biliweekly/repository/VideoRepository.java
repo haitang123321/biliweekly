@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import java.util.List;
@@ -31,6 +32,15 @@ public interface VideoRepository extends JpaRepository<Video, Long>, JpaSpecific
 
     @Query("select max(v.weekNumber) from Video v")
     Integer findLatestWeekNumber();
+
+    @Query(
+            value = "select v from Video v where not exists (select s from VideoCategorySnapshot s where s.videoId = v.id)",
+            countQuery = "select count(v.id) from Video v where not exists (select s from VideoCategorySnapshot s where s.videoId = v.id)"
+    )
+    Page<Video> findVideosMissingCategorySnapshots(Pageable pageable);
+
+    @Query("select count(v.id) from Video v where not exists (select s from VideoCategorySnapshot s where s.videoId = v.id)")
+    long countVideosMissingCategorySnapshots();
 
     @Query("select v.weekNumber, count(v.id) from Video v where v.weekNumber is not null group by v.weekNumber order by v.weekNumber asc")
     List<Object[]> aggregateByWeek();

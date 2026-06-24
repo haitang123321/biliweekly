@@ -1,18 +1,47 @@
-import { Link, useLocation } from 'react-router-dom';
-import { Bell, Calendar, ChevronRight, Home, LayoutGrid, LineChart, Menu, Search, User, Video } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Calendar, ChevronRight, Home, LayoutGrid, LineChart, Menu, Search, User, Video } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import NotificationPanel from '@/components/NotificationPanel';
 
 const Navigation = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const [searchText, setSearchText] = useState('');
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    setSearchText(params.get('q') || '');
+  }, [location.search]);
+
+  const submitSearch = () => {
+    const params = new URLSearchParams(location.search);
+    if (searchText.trim()) {
+      params.set('q', searchText.trim());
+    } else {
+      params.delete('q');
+    }
+    params.set('page', '0');
+    navigate({ pathname: '/', search: params.toString() });
+  };
 
   const navItems = [
     { path: '/', label: '首页', icon: Home, match: (pathname) => pathname === '/' },
-    { path: '/category/全部分区', label: '分区', icon: LayoutGrid, match: (pathname) => pathname.startsWith('/category/') },
+    { path: '/category', label: '分区', icon: LayoutGrid, match: (pathname) => pathname.startsWith('/category') },
     { path: '/week/1', label: '每周必看', icon: Calendar, match: (pathname) => pathname.startsWith('/week/') },
     { path: '/statistics', label: '数据中心', icon: LineChart, match: (pathname) => pathname === '/statistics' },
   ];
 
   const getCurrentContext = () => {
+    if (location.pathname === '/category') {
+      return {
+        path: '/category',
+        label: '全部分区',
+        helper: '当前分区',
+        icon: LayoutGrid,
+      };
+    }
+
     if (location.pathname.startsWith('/category/')) {
       const categoryName = decodeURIComponent(location.pathname.replace('/category/', ''));
       return {
@@ -78,7 +107,20 @@ const Navigation = () => {
         <div className="hidden min-w-0 flex-1 justify-center px-6 xl:flex">
           <div className="flex h-14 w-full max-w-[620px] items-center rounded-full border border-[#d9dde7] bg-[#f7f8fc] px-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.65)]">
             <Search className="h-5 w-5 text-[#97a0b2]" />
-            <div className="min-w-0 flex-1 px-4 text-[15px] text-[#a0a7b8]">搜索视频、UP主或者番剧</div>
+            <input
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  submitSearch();
+                }
+              }}
+              className="min-w-0 flex-1 bg-transparent px-4 text-[15px] text-[#334155] outline-none placeholder:text-[#a0a7b8]"
+              placeholder="搜索视频、UP主、BVID 或推荐语"
+            />
+            <button type="button" onClick={submitSearch} className="rounded-full bg-[#0f172a] px-4 py-2 text-sm text-white">
+              搜索
+            </button>
           </div>
         </div>
 
@@ -95,9 +137,7 @@ const Navigation = () => {
             </Link>
           ) : null}
 
-          <button type="button" className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#475569] shadow-[0_10px_24px_rgba(148,163,184,0.16)]">
-            <Bell className="h-5 w-5" />
-          </button>
+          <NotificationPanel />
           <button type="button" className="flex items-center gap-3 rounded-full bg-white px-4 py-3 text-sm font-semibold text-[#334155] shadow-[0_10px_24px_rgba(148,163,184,0.16)]">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#fff1f5] text-[#ff6f96]">
               <User className="h-4 w-4" />
@@ -195,14 +235,10 @@ const Navigation = () => {
               </Link>
             );
           })}
-          <button type="button" className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#f6f7f8] px-3 py-1.5 text-xs font-medium text-[#61666d]">
+          <Link to={`/?q=${encodeURIComponent(searchText)}`} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#f6f7f8] px-3 py-1.5 text-xs font-medium text-[#61666d]">
             <Search className="h-3.5 w-3.5" />
             搜索
-          </button>
-          <button type="button" className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#f6f7f8] px-3 py-1.5 text-xs font-medium text-[#61666d]">
-            <Bell className="h-3.5 w-3.5" />
-            消息
-          </button>
+          </Link>
         </div>
       </div>
     </nav>

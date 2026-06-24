@@ -1,0 +1,6 @@
+knife4j:
+  enable: ${KNIFE4J_ENABLED:true}
+
+springdoc:
+  api-docs:
+    enabled: ${SPRINGDOC_API_DOCS_ENABLED:true}

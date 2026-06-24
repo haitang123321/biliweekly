@@ -1,0 +1,28 @@
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.iml
+
+# Logs
+*.log
+
+# Frontend
+nocode/node_modules/
+nocode/dist/
+nocode/build/
+nocode/.env
+nocode/.env.local
+nocode/.env.*.local
+
+# Backend
+backend/target/
+
+# Local environment files
+.env
+.env.local
+
+# Local database dumps and large import files
+*backup*.sql
+sql/*backup*.sql
+sql/import-data.sql

@@ -35,7 +35,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,7 +44,7 @@ import java.util.stream.Collectors;
 
 @Service
 public class VideoService {
-
+    private static final List<String> CATEGORY_SENTINELS = List.of("全部分区", "全部分类");
     private static final Sort VIDEO_SORT = Sort.by(
             Sort.Order.desc("pubdate").nullsLast(),
             Sort.Order.desc("id")
@@ -58,6 +57,7 @@ public class VideoService {
     private final WeeklyRepository weeklyRepository;
     private final ObjectMapper objectMapper;
     private final CategoryService categoryService;
+    private final CategorySnapshotMaintenanceService categorySnapshotMaintenanceService;
     private final DemoModeService demoModeService;
 
     public VideoService(VideoRepository videoRepository,
@@ -67,6 +67,7 @@ public class VideoService {
                         WeeklyRepository weeklyRepository,
                         ObjectMapper objectMapper,
                         CategoryService categoryService,
+                        CategorySnapshotMaintenanceService categorySnapshotMaintenanceService,
                         DemoModeService demoModeService) {
         this.videoRepository = videoRepository;
         this.userMarkRepository = userMarkRepository;
@@ -75,6 +76,7 @@ public class VideoService {
         this.weeklyRepository = weeklyRepository;
         this.objectMapper = objectMapper;
         this.categoryService = categoryService;
+        this.categorySnapshotMaintenanceService = categorySnapshotMaintenanceService;
         this.demoModeService = demoModeService;
     }
 
@@ -88,17 +90,21 @@ public class VideoService {
                                                   String searchMode,
                                                   int page,
                                                   int size) {
-        List<Video> baseVideos = videoRepository.findAll(buildVideoFilter(categoryGroup, weekId, q), VIDEO_SORT);
-        List<VideoDTO> filtered = applyStateFilters(toVideoDTOs(baseVideos), watched, notInterested, interestState);
-        int fromIndex = Math.min(page * size, filtered.size());
-        int toIndex = Math.min(fromIndex + size, filtered.size());
-        return new ApiResponse<>(filtered.subList(fromIndex, toIndex), filtered.size());
+        if (normalizeCategoryGroup(categoryGroup) != null) {
+            categorySnapshotMaintenanceService.ensureSnapshotsReady("video-list-category-filter");
+        }
+        Pageable pageable = PageRequest.of(page, size, VIDEO_SORT);
+        Page<Video> videoPage = videoRepository.findAll(
+                buildVideoFilter(categoryGroup, weekId, q, watched, notInterested, interestState),
+                pageable
+        );
+        return new ApiResponse<>(toVideoDTOs(videoPage.getContent()), videoPage.getTotalElements());
     }
 
     public ApiResponse<VideoDTO> getVideoDetail(Long id) {
         Video video = videoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("视频不存在"));
-        return new ApiResponse<>(toVideoDTO(video, Collections.emptyMap(), Collections.emptyMap(), Collections.emptyMap()));
+        return new ApiResponse<>(toVideoDTO(video, Collections.emptyMap(), Collections.emptyMap(), Collections.emptyMap(), 0));
     }
 
     @CacheEvict(value = {"videos", "videosByWeek", "analyticsOverview", "analyticsCategories", "analyticsWeeks", "analyticsAuthors", "notificationsUnread", "notificationsList"}, allEntries = true)
@@ -143,7 +149,7 @@ public class VideoService {
 
     @Cacheable(value = "videosByWeek", key = "#weekId")
     public ApiResponse<List<VideoDTO>> getVideosByWeek(Integer weekId) {
-        List<Video> videos = videoRepository.findAll(buildVideoFilter(null, weekId, null), VIDEO_SORT);
+        List<Video> videos = videoRepository.findAll(buildVideoFilter(null, weekId, null, null, null, null), VIDEO_SORT);
         return new ApiResponse<>(toVideoDTOs(videos), videos.size());
     }
 
@@ -151,7 +157,7 @@ public class VideoService {
     public ApiResponse<VideoDTO> createVideo(Video video) {
         Video savedVideo = videoRepository.save(video);
         categoryService.refreshSnapshot(savedVideo);
-        return new ApiResponse<>(toVideoDTO(savedVideo, Collections.emptyMap(), Collections.emptyMap(), Collections.emptyMap()));
+        return new ApiResponse<>(toVideoDTO(savedVideo, Collections.emptyMap(), Collections.emptyMap(), Collections.emptyMap(), 0));
     }
 
     @Transactional
@@ -259,21 +265,26 @@ public class VideoService {
 
     private Specification<Video> buildVideoFilter(String categoryGroup,
                                                   Integer weekId,
-                                                  String q) {
+                                                  String q,
+                                                  Boolean watched,
+                                                  Boolean notInterested,
+                                                  String interestState) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
+            String normalizedCategoryGroup = normalizeCategoryGroup(categoryGroup);
+            String normalizedInterestState = normalizeInterestState(interestState);
 
             if (weekId != null) {
                 predicates.add(cb.equal(root.get("weekNumber"), weekId));
             }
 
-            if (categoryGroup != null && !categoryGroup.isBlank()) {
+            if (normalizedCategoryGroup != null) {
                 var snapshotSubquery = query.subquery(Long.class);
                 var snapshot = snapshotSubquery.from(VideoCategorySnapshot.class);
                 snapshotSubquery.select(cb.literal(1L));
                 snapshotSubquery.where(
                         cb.equal(snapshot.get("videoId"), root.get("id")),
-                        cb.equal(snapshot.get("primaryGroup"), categoryGroup)
+                        cb.equal(snapshot.get("primaryGroup"), normalizedCategoryGroup)
                 );
                 predicates.add(cb.exists(snapshotSubquery));
             }
@@ -286,6 +297,22 @@ public class VideoService {
                         cb.like(cb.lower(root.get("author")), pattern),
                         cb.like(cb.lower(root.get("reason")), pattern)
                 ));
+            }
+
+            if (watched != null) {
+                predicates.add(watched
+                        ? existsWatchedPredicate(root, query, cb)
+                        : cb.not(existsWatchedPredicate(root, query, cb)));
+            }
+
+            if (notInterested != null) {
+                predicates.add(notInterested
+                        ? existsNotInterestedPredicate(root, query, cb)
+                        : cb.not(existsNotInterestedPredicate(root, query, cb)));
+            }
+
+            if (normalizedInterestState != null) {
+                predicates.add(buildInterestStatePredicate(root, query, cb, normalizedInterestState));
             }
 
             return cb.and(predicates.toArray(new Predicate[0]));
@@ -313,18 +340,18 @@ public class VideoService {
 
         Map<Long, VideoCategorySnapshot> snapshotsByVideoId = snapshotRepository.findAllByVideoIdIn(videoIds).stream()
                 .collect(Collectors.toMap(snapshot -> snapshot.videoId, Function.identity(), (left, right) -> left));
+        long favoritedCount = userMarkRepository.countFavorited();
 
         return videos.stream()
-                .map(video -> toVideoDTO(video, categoriesByVideoId, marksByVideoId, snapshotsByVideoId))
-                .sorted(Comparator.comparing((VideoDTO dto) -> dto.interestScore == null ? 0D : dto.interestScore).reversed()
-                        .thenComparing((VideoDTO dto) -> dto.publishedAt == null ? 0L : dto.publishedAt).reversed())
+                .map(video -> toVideoDTO(video, categoriesByVideoId, marksByVideoId, snapshotsByVideoId, favoritedCount))
                 .toList();
     }
 
     private VideoDTO toVideoDTO(Video video,
                                 Map<Long, List<String>> categoriesByVideoId,
                                 Map<Long, UserMark> marksByVideoId,
-                                Map<Long, VideoCategorySnapshot> snapshotsByVideoId) {
+                                Map<Long, VideoCategorySnapshot> snapshotsByVideoId,
+                                long favoritedCount) {
         List<String> categories = new ArrayList<>(categoriesByVideoId.getOrDefault(video.id, Collections.emptyList()));
         if (categories.isEmpty()) {
             categories.add(resolvePrimaryCategory(video.getPidNameV2()));
@@ -362,7 +389,7 @@ public class VideoService {
         dto.interestState = resolveInterestState(mark).name();
         dto.watchSource = mark != null && mark.getWatchSource() != null ? mark.getWatchSource().name() : null;
         dto.favorite = resolveInterestState(mark) == InterestState.FAVORITED;
-        dto.interestScore = calculateInterestScore(video, mark, dto.primaryGroup);
+        dto.interestScore = calculateInterestScore(video, mark, dto.primaryGroup, favoritedCount);
         return dto;
     }
 
@@ -454,6 +481,19 @@ public class VideoService {
         return pidNameV2.trim();
     }
 
+    private String normalizeCategoryGroup(String categoryGroup) {
+        if (categoryGroup == null) {
+            return null;
+        }
+
+        String normalized = categoryGroup.trim();
+        if (normalized.isEmpty() || CATEGORY_SENTINELS.contains(normalized)) {
+            return null;
+        }
+
+        return normalized;
+    }
+
     private String firstNonBlank(String... values) {
         for (String value : values) {
             if (value != null && !value.isBlank()) {
@@ -474,28 +514,80 @@ public class VideoService {
         return 0L;
     }
 
-    private List<VideoDTO> applyStateFilters(List<VideoDTO> items,
-                                             Boolean watched,
-                                             Boolean notInterested,
-                                             String interestState) {
-        return items.stream()
-                .filter(dto -> watched == null || (watched ? "WATCHED".equals(dto.watchState) : !"WATCHED".equals(dto.watchState)))
-                .filter(dto -> notInterested == null || (notInterested ? "NOT_INTERESTED".equals(dto.interestState) : !"NOT_INTERESTED".equals(dto.interestState)))
-                .filter(dto -> {
-                    if (interestState == null || interestState.isBlank()) {
-                        return true;
-                    }
-                    String normalized = interestState.trim().toUpperCase();
-                    return switch (normalized) {
-                        case "INTERESTED" -> "INTERESTED".equals(dto.interestState)
-                                || "FAVORITED".equals(dto.interestState)
-                                || (dto.interestScore != null && dto.interestScore >= 60);
-                        case "NOT_INTERESTED" -> "NOT_INTERESTED".equals(dto.interestState);
-                        case "FAVORITED" -> "FAVORITED".equals(dto.interestState);
-                        default -> Objects.equals(dto.interestState, normalized);
-                    };
-                })
-                .toList();
+    private Predicate existsWatchedPredicate(jakarta.persistence.criteria.Root<Video> root,
+                                             jakarta.persistence.criteria.CriteriaQuery<?> query,
+                                             jakarta.persistence.criteria.CriteriaBuilder cb) {
+        var subquery = query.subquery(Long.class);
+        var userMark = subquery.from(UserMark.class);
+        subquery.select(cb.literal(1L));
+        subquery.where(
+                cb.equal(userMark.get("videoId"), root.get("id")),
+                cb.or(
+                        cb.equal(userMark.get("watchState"), WatchState.WATCHED),
+                        cb.and(
+                                cb.isNull(userMark.get("watchState")),
+                                cb.isTrue(userMark.get("watched"))
+                        )
+                )
+        );
+        return cb.exists(subquery);
+    }
+
+    private Predicate existsNotInterestedPredicate(jakarta.persistence.criteria.Root<Video> root,
+                                                   jakarta.persistence.criteria.CriteriaQuery<?> query,
+                                                   jakarta.persistence.criteria.CriteriaBuilder cb) {
+        var subquery = query.subquery(Long.class);
+        var userMark = subquery.from(UserMark.class);
+        subquery.select(cb.literal(1L));
+        subquery.where(
+                cb.equal(userMark.get("videoId"), root.get("id")),
+                cb.or(
+                        cb.equal(userMark.get("interestState"), InterestState.NOT_INTERESTED),
+                        cb.and(
+                                cb.isNull(userMark.get("interestState")),
+                                cb.isTrue(userMark.get("notInterested"))
+                        )
+                )
+        );
+        return cb.exists(subquery);
+    }
+
+    private Predicate buildInterestStatePredicate(jakarta.persistence.criteria.Root<Video> root,
+                                                  jakarta.persistence.criteria.CriteriaQuery<?> query,
+                                                  jakarta.persistence.criteria.CriteriaBuilder cb,
+                                                  String normalizedInterestState) {
+        var subquery = query.subquery(Long.class);
+        var userMark = subquery.from(UserMark.class);
+        subquery.select(cb.literal(1L));
+
+        Predicate statePredicate = switch (normalizedInterestState) {
+            case "INTERESTED" -> cb.or(
+                    userMark.get("interestState").in(InterestState.INTERESTED, InterestState.FAVORITED),
+                    cb.greaterThanOrEqualTo(userMark.get("interestScore"), 60D)
+            );
+            case "NOT_INTERESTED" -> cb.or(
+                    cb.equal(userMark.get("interestState"), InterestState.NOT_INTERESTED),
+                    cb.and(
+                            cb.isNull(userMark.get("interestState")),
+                            cb.isTrue(userMark.get("notInterested"))
+                    )
+            );
+            case "FAVORITED" -> cb.equal(userMark.get("interestState"), InterestState.FAVORITED);
+            default -> cb.equal(userMark.get("interestState"), parseInterestState(normalizedInterestState));
+        };
+
+        subquery.where(
+                cb.equal(userMark.get("videoId"), root.get("id")),
+                statePredicate
+        );
+        return cb.exists(subquery);
+    }
+
+    private String normalizeInterestState(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        return raw.trim().toUpperCase();
     }
 
     private WatchState resolveWatchState(UserMark mark) {
@@ -529,7 +621,7 @@ public class VideoService {
         }
     }
 
-    private double calculateInterestScore(Video video, UserMark mark, String primaryGroup) {
+    private double calculateInterestScore(Video video, UserMark mark, String primaryGroup, long favoritedCount) {
         double score = 40;
         InterestState state = resolveInterestState(mark);
         WatchState watchState = resolveWatchState(mark);
@@ -547,10 +639,7 @@ public class VideoService {
         }
 
         if (video.author != null && !video.author.isBlank()) {
-            long authorBoost = userMarkRepository.findAll().stream()
-                    .filter(item -> item.videoId != null && item.interestState == InterestState.FAVORITED)
-                    .count();
-            score += Math.min(authorBoost, 10);
+            score += Math.min(favoritedCount, 10);
         }
 
         if (primaryGroup != null && !primaryGroup.isBlank()) {

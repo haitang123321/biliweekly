@@ -33,6 +33,7 @@ const App = () => (
                 <Route path="/" element={<IndexPage />} />
                 <Route path="/statistics" element={<StatisticsPage />} />
                 <Route path="/week/:weekId" element={<WeeklyPage />} />
+                <Route path="/category" element={<CategoryPage />} />
                 <Route path="/category/:categoryName" element={<CategoryPage />} />
               </Routes>
             </Suspense>

@@ -62,6 +62,22 @@ class VideoControllerTest {
     }
 
     @Test
+    void listNormalizesCategorySentinelBeforeDelegating() throws Exception {
+        when(videoService.listVideos(eq(null), eq(3), eq(null), eq(null), eq((String) null), eq((String) null), eq("sql_like"), eq(0), eq(10)))
+                .thenReturn(new ApiResponse<>(List.of(), 0));
+
+        mockMvc.perform(get("/api/videos")
+                        .param("category", "全部分区")
+                        .param("weekId", "3")
+                        .param("size", "10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("success"))
+                .andExpect(jsonPath("$.total").value(0));
+
+        verify(videoService).listVideos(null, 3, null, null, null, null, "sql_like", 0, 10);
+    }
+
+    @Test
     void importWeeklyDelegatesToService() throws Exception {
         WeeklyImportResponse response = new WeeklyImportResponse();
         response.total = 2;
