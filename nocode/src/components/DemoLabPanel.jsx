@@ -46,7 +46,7 @@ const DemoLabPanel = () => {
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <h3 className="text-lg font-semibold text-[#0f172a]">观看同步 / 兴趣策略 Demo</h3>
-          <p className="mt-1 text-sm text-[#64748b]">同仓切换三套 demo，用来对比观看同步方式和兴趣计算模式。</p>
+          <p className="mt-1 text-sm text-[#64748b]">这里是 demo 输入模式，用来对比观看同步方式和兴趣计算规则，不会自动读取当前网页里的 B 站登录 cookie。</p>
         </div>
       </div>
 
@@ -89,7 +89,7 @@ const DemoLabPanel = () => {
             value={rawPayload}
             onChange={(event) => setRawPayload(event.target.value)}
             className="mt-3 min-h-[128px] w-full rounded-2xl border border-[#d9e2ef] px-3 py-3 text-sm"
-            placeholder="粘贴 B 站历史 JSON、Cookie 请求片段，或包含 BV 号的文本。"
+            placeholder="粘贴 B 站历史 JSON、请求头/登录态示例，或包含 BV 号的文本。当前不会自动读取浏览器中的 B 站 cookie。"
           />
           <button
             type="button"

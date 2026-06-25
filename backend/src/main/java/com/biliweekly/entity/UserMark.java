@@ -35,6 +35,12 @@ public class UserMark {
     @Column(name = "watch_synced_at")
     public LocalDateTime watchSyncedAt;
 
+    @Column(name = "click_count")
+    public Integer clickCount;
+
+    @Column(name = "last_clicked_at")
+    public LocalDateTime lastClickedAt;
+
     @Column(name = "interest_score")
     public Double interestScore;
 
@@ -75,6 +81,14 @@ public class UserMark {
 
     public Double getInterestScore() {
         return interestScore;
+    }
+
+    public Integer getClickCount() {
+        return clickCount;
+    }
+
+    public LocalDateTime getLastClickedAt() {
+        return lastClickedAt;
     }
 
     public String getNote() {

@@ -28,5 +28,6 @@ public class VideoDTO {
     public String interestState;
     public String watchSource;
     public Double interestScore;
+    public Integer clickCount;
     public Boolean favorite;
 }

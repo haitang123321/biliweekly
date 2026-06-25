@@ -43,7 +43,22 @@
 
 ```bash
 cd backend
-JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-17.jdk/Contents/Home mvn spring-boot:run
+cp src/main/resources/application-local.yml.example src/main/resources/application-local.yml
+SPRING_PROFILES_ACTIVE=local JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-17.jdk/Contents/Home mvn spring-boot:run
+```
+
+或者：
+
+```bash
+cd backend
+JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-17.jdk/Contents/Home mvn spring-boot:run -Dspring-boot.run.profiles=local
+```
+
+如果本地还要看 Swagger / Knife4j：
+
+```bash
+cd backend
+JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-17.jdk/Contents/Home mvn -Pdocs spring-boot:run -Dspring-boot.run.profiles=local,docs
 ```
 
 前端：
@@ -64,6 +79,18 @@ npm run dev
 ```bash
 mysql -u root -p < sql/init-bili-weekly.sql
 ```
+
+本地 profile 约定：
+
+- `application.yml`
+  公共基础配置，可入库，不保存数据库密码。
+- `application-local.yml`
+  本地私密配置，不入库，用于开发机数据库连接。
+- `application-local.yml.example`
+  本地模板文件。
+- `application-prod.yml`
+  生产行为配置；生产数据库凭据仍从外部环境变量注入。
+- Swagger / Knife4j 依赖本身仍挂在 Maven `docs` profile，单独激活 `local` profile 不会自动引入文档依赖；要看文档需使用 `local,docs`。
 
 ### Docker 部署
 
@@ -177,6 +204,8 @@ docker compose up -d --build
 当前配置文件：
 
 - [application.yml](/Users/macbookair/Downloads/front/2/backend/src/main/resources/application.yml)
+- [application-local.yml.example](/Users/macbookair/Downloads/front/biliweekly/backend/src/main/resources/application-local.yml.example)
+- [application-prod.yml](/Users/macbookair/Downloads/front/biliweekly/backend/src/main/resources/application-prod.yml)
 - [application-docs.yml](/Users/macbookair/Downloads/front/2/backend/src/main/resources/application-docs.yml)
 
 最近已经完成的后端精简：

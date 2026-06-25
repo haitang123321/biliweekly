@@ -32,6 +32,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
@@ -145,6 +146,25 @@ public class VideoService {
 
         userMarkRepository.save(userMark);
         return new ApiResponse<>("success", "视频标记已更新");
+    }
+
+    @CacheEvict(value = {"videos", "videosByWeek", "analyticsOverview", "analyticsCategories", "analyticsWeeks", "analyticsAuthors", "notificationsUnread", "notificationsList"}, allEntries = true)
+    public ApiResponse<Void> recordVideoClick(Long videoId) {
+        Video video = videoRepository.findById(videoId)
+                .orElseThrow(() -> new RuntimeException("视频不存在"));
+
+        UserMark userMark = userMarkRepository.findByVideoId(videoId).orElse(new UserMark());
+        userMark.videoId = video.id;
+        userMark.clickCount = (userMark.clickCount == null ? 0 : userMark.clickCount) + 1;
+        userMark.lastClickedAt = LocalDateTime.now();
+
+        InterestState currentInterestState = resolveInterestState(userMark);
+        if (currentInterestState == InterestState.UNKNOWN || currentInterestState == InterestState.INTERESTED) {
+            userMark.interestState = InterestState.INTERESTED;
+        }
+
+        userMarkRepository.save(userMark);
+        return new ApiResponse<>("success", "兴趣点击已记录");
     }
 
     @Cacheable(value = "videosByWeek", key = "#weekId")
@@ -388,6 +408,7 @@ public class VideoService {
         dto.watchState = resolveWatchState(mark).name();
         dto.interestState = resolveInterestState(mark).name();
         dto.watchSource = mark != null && mark.getWatchSource() != null ? mark.getWatchSource().name() : null;
+        dto.clickCount = mark != null && mark.getClickCount() != null ? mark.getClickCount() : 0;
         dto.favorite = resolveInterestState(mark) == InterestState.FAVORITED;
         dto.interestScore = calculateInterestScore(video, mark, dto.primaryGroup, favoritedCount);
         return dto;
@@ -636,6 +657,11 @@ public class VideoService {
             score += 18;
         } else if (state == InterestState.NOT_INTERESTED) {
             score -= 50;
+        }
+
+        int clickCount = mark != null && mark.getClickCount() != null ? mark.getClickCount() : 0;
+        if (clickCount > 0) {
+            score += 8 + Math.min(Math.max(clickCount - 1, 0) * 2, 12);
         }
 
         if (video.author != null && !video.author.isBlank()) {

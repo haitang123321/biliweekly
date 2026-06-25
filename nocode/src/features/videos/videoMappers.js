@@ -37,6 +37,7 @@ export const normalizeVideo = (video = {}) => ({
   interestState: video.interestState ?? (video.notInterested ? 'NOT_INTERESTED' : 'UNKNOWN'),
   watchSource: video.watchSource ?? '',
   interestScore: Number(video.interestScore ?? 0),
+  clickCount: Number(video.clickCount ?? 0),
   favorite: Boolean(video.favorite),
 });
 

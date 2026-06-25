@@ -20,6 +20,7 @@ nocode/.env.*.local
 
 # Backend
 backend/target/
+backend/src/main/resources/application-local.yml
 
 # Local environment files
 .env

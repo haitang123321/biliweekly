@@ -19,7 +19,7 @@ const formatWan = (value, fallback) => {
   return `${number}`;
 };
 
-const VideoCard = ({ video, onStatusUpdate, onCategorySelect, index = 0 }) => {
+const VideoCard = ({ video, onStatusUpdate, onCategorySelect, onVideoOpen, index = 0 }) => {
   const [imgError, setImgError] = useState(false);
 
   const viewText = formatWan(video.views, `${(32 + index * 6.3).toFixed(1)}万`);
@@ -27,6 +27,14 @@ const VideoCard = ({ video, onStatusUpdate, onCategorySelect, index = 0 }) => {
   const weeklyHint = String(video.remdReason ?? '').trim() || '本周热门推荐';
 
   const handlePlayClick = () => {
+    if (onVideoOpen) {
+      try {
+        onVideoOpen(video);
+      } catch {
+        // Click tracking should never block navigation.
+      }
+    }
+
     if (video.url) {
       window.open(video.url, '_blank', 'noopener,noreferrer');
     }
@@ -123,6 +131,7 @@ const VideoCard = ({ video, onStatusUpdate, onCategorySelect, index = 0 }) => {
           </div>
 
           <div className="mt-3 flex flex-wrap items-center gap-2 opacity-100 transition-opacity duration-200 sm:opacity-0 sm:group-hover:opacity-100">
+            <span className="rounded-full bg-[#f5f7fa] px-3 py-1 text-xs text-[#61666d]">已点开 {video.clickCount || 0} 次</span>
             <button
               type="button"
               onClick={toggleWatched}

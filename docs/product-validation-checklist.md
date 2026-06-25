@@ -77,7 +77,7 @@ mysql -u root -p < /Users/macbookair/Downloads/front/2/sql/init-bili-weekly.sql
 
 ### 3.2 当前属于 demo 范围
 
-- `cookie` / `browser-session` 观看同步仍是 demo 级验证，不是正式 B 站生产同步器
+- `cookie` / `browser-session` 观看同步仍是 demo 级验证，不是正式 B 站生产同步器，也不会自动读取当前网页里的 B 站登录 cookie
 - interest score 仍是规则型启发式分数，不是基于真实行为日志的推荐系统
 - Redis 依赖已经预留，但当前默认仍使用 Caffeine
 
@@ -686,7 +686,7 @@ mysql -u root -p < /Users/macbookair/Downloads/front/2/sql/init-bili-weekly.sql
 
 当前验证时如果遇到以下现象，需要区分为“已知 demo 限制”，不是直接判失败：
 
-- `cookie` / `browser-session` 没有真正调用完整 B 站生产接口
+- `cookie` / `browser-session` 没有真正调用完整 B 站生产接口，也不会直接复用当前网页的 B 站登录态
 - interest score 不是基于真实点击日志训练出来的推荐结果
 - 未接真正多用户体系，默认按单用户验证
 - Redis 只是作为后续缓存模式预留，当前默认仍是 Caffeine

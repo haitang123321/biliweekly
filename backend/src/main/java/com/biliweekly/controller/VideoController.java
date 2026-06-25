@@ -51,6 +51,11 @@ public class VideoController {
         return videoService.updateVideoMark(videoId, markData);
     }
 
+    @PostMapping("/{videoId}/click-through")
+    public ApiResponse<Void> recordClickThrough(@PathVariable Long videoId) {
+        return videoService.recordVideoClick(videoId);
+    }
+
     @GetMapping("/week/{weekNumber}")
     public ApiResponse<List<VideoDTO>> getByWeek(@PathVariable Integer weekNumber,
                                                  @RequestParam(defaultValue = "0") int page,

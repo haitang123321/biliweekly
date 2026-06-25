@@ -100,4 +100,17 @@ class VideoControllerTest {
                 .andExpect(jsonPath("$.data.imported").value(1))
                 .andExpect(jsonPath("$.data.updated").value(1));
     }
+
+    @Test
+    void clickThroughDelegatesToService() throws Exception {
+        when(videoService.recordVideoClick(7L))
+                .thenReturn(new ApiResponse<>("success", "兴趣点击已记录"));
+
+        mockMvc.perform(post("/api/videos/7/click-through"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("success"))
+                .andExpect(jsonPath("$.message").value("兴趣点击已记录"));
+
+        verify(videoService).recordVideoClick(7L);
+    }
 }

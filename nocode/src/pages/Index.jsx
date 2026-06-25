@@ -15,7 +15,14 @@ import {
   readFiltersFromSearchParams,
   writeFiltersToSearchParams,
 } from '@/features/videos/videoMappers';
-import { fetchAllWeeks, fetchCategories, fetchVideos, importWeeklyVideos, updateVideoStatus } from '@/features/videos/videoApi';
+import {
+  fetchAllWeeks,
+  fetchCategories,
+  fetchVideos,
+  importWeeklyVideos,
+  recordVideoClickThrough,
+  updateVideoStatus,
+} from '@/features/videos/videoApi';
 
 const Index = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -64,6 +71,16 @@ const Index = () => {
     },
     onError: (error) => {
       toast.error(error.message || '导入失败');
+    },
+  });
+
+  const clickThroughMutation = useMutation({
+    mutationFn: recordVideoClickThrough,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['videos'] });
+      queryClient.invalidateQueries({ queryKey: ['videos-all'] });
+      queryClient.invalidateQueries({ queryKey: ['videos-by-category'] });
+      queryClient.invalidateQueries({ queryKey: ['videos-by-week'] });
     },
   });
 
@@ -207,6 +224,11 @@ const Index = () => {
                     index={index}
                     onStatusUpdate={(videoId, status) => markMutation.mutate({ videoId, status })}
                     onCategorySelect={handleCategorySelect}
+                    onVideoOpen={(item) => {
+                      if (item?.id) {
+                        clickThroughMutation.mutate(item.id);
+                      }
+                    }}
                   />
                 ))}
               </motion.div>

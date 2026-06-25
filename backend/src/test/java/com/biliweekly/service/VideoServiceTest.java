@@ -2,7 +2,9 @@ package com.biliweekly.service;
 
 import com.biliweekly.dto.ApiResponse;
 import com.biliweekly.dto.VideoDTO;
+import com.biliweekly.entity.InterestState;
 import com.biliweekly.dto.WeeklyImportRequest;
+import com.biliweekly.entity.WatchState;
 import com.biliweekly.entity.UserMark;
 import com.biliweekly.entity.Video;
 import com.biliweekly.entity.VideoCategory;
@@ -24,6 +26,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -58,6 +61,9 @@ class VideoServiceTest {
     private CategoryService categoryService;
 
     @Mock
+    private CategorySnapshotMaintenanceService categorySnapshotMaintenanceService;
+
+    @Mock
     private DemoModeService demoModeService;
 
     @Spy
@@ -87,6 +93,7 @@ class VideoServiceTest {
         mark.watched = true;
         mark.notInterested = false;
         mark.note = "done";
+        mark.clickCount = 2;
 
         VideoCategorySnapshot snapshot = new VideoCategorySnapshot();
         snapshot.videoId = 1L;
@@ -111,6 +118,7 @@ class VideoServiceTest {
         assertThat(response.data.get(0).secondaryCategory).isEqualTo("科学科普");
         assertThat(response.data.get(0).watched).isTrue();
         assertThat(response.data.get(0).notInterested).isFalse();
+        assertThat(response.data.get(0).clickCount).isEqualTo(2);
     }
 
     @Test
@@ -227,5 +235,76 @@ class VideoServiceTest {
         ));
         verify(videoCategoryRepository).deleteAllByVideoId(2L);
         verify(videoCategoryRepository, times(1)).save(any(VideoCategory.class));
+    }
+
+    @Test
+    void recordVideoClickCreatesInterestedMarkOnFirstClick() {
+        Video video = new Video();
+        video.id = 8L;
+
+        when(videoRepository.findById(8L)).thenReturn(Optional.of(video));
+        when(userMarkRepository.findByVideoId(8L)).thenReturn(Optional.empty());
+
+        ApiResponse<Void> response = videoService.recordVideoClick(8L);
+
+        assertThat(response.status).isEqualTo("success");
+        verify(userMarkRepository).save(argThat(mark ->
+                mark.videoId.equals(8L) &&
+                        Integer.valueOf(1).equals(mark.clickCount) &&
+                        mark.interestState == InterestState.INTERESTED &&
+                        mark.lastClickedAt != null &&
+                        mark.watchState == null &&
+                        mark.watched == null
+        ));
+    }
+
+    @Test
+    void recordVideoClickIncrementsWithoutResettingWatchState() {
+        Video video = new Video();
+        video.id = 9L;
+
+        UserMark mark = new UserMark();
+        mark.videoId = 9L;
+        mark.clickCount = 2;
+        mark.watched = true;
+        mark.watchState = WatchState.WATCHED;
+        mark.interestState = InterestState.INTERESTED;
+        mark.lastClickedAt = LocalDateTime.now().minusDays(1);
+
+        when(videoRepository.findById(9L)).thenReturn(Optional.of(video));
+        when(userMarkRepository.findByVideoId(9L)).thenReturn(Optional.of(mark));
+
+        videoService.recordVideoClick(9L);
+
+        verify(userMarkRepository).save(argThat(saved ->
+                saved == mark &&
+                        Integer.valueOf(3).equals(saved.clickCount) &&
+                        saved.watchState == WatchState.WATCHED &&
+                        Boolean.TRUE.equals(saved.watched) &&
+                        saved.lastClickedAt != null &&
+                        saved.lastClickedAt.isAfter(LocalDateTime.now().minusMinutes(1))
+        ));
+    }
+
+    @Test
+    void recordVideoClickDoesNotOverrideNotInterestedState() {
+        Video video = new Video();
+        video.id = 10L;
+
+        UserMark mark = new UserMark();
+        mark.videoId = 10L;
+        mark.clickCount = 1;
+        mark.interestState = InterestState.NOT_INTERESTED;
+
+        when(videoRepository.findById(10L)).thenReturn(Optional.of(video));
+        when(userMarkRepository.findByVideoId(10L)).thenReturn(Optional.of(mark));
+
+        videoService.recordVideoClick(10L);
+
+        verify(userMarkRepository).save(argThat(saved ->
+                saved == mark &&
+                        Integer.valueOf(2).equals(saved.clickCount) &&
+                        saved.interestState == InterestState.NOT_INTERESTED
+        ));
     }
 }

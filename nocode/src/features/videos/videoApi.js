@@ -97,8 +97,14 @@ export const updateVideoStatus = async (videoId, status) => {
     payload.note = status.note;
   }
 
+  if (status.interestState !== undefined) {
+    payload.interestState = status.interestState;
+  }
+
   return apiClient.put(`/videos/mark/${videoId}`, payload);
 };
+
+export const recordVideoClickThrough = async (videoId) => apiClient.post(`/videos/${videoId}/click-through`);
 
 export const createVideo = async (videoData) => {
   const response = await apiClient.post('/videos', videoData);
